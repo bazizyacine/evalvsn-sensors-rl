@@ -157,15 +157,24 @@ def main():
     # P07, hybrid - agents, the one switch between the two stacks being the
     # link-break agent: over the three GOPs and at GOP 9-3
     r = paired(comp_pooled('hybrid'), comp_pooled('agents'))
-    claim('P07', 'pile hybride moins pile à agents, trois GOP, 60 graines', 'sur les 60 graines (+1,53 dB [1,20 ; 1,87], p < 0,001',
+    claim('P07', 'pile hybride moins pile à agents, trois GOP, 60 graines',
+          'sur les 60 graines, en moyenne sur les trois GOP (+1,53 dB [1,20 ; 1,87], p < 0,001',
           pair_checks(r, 1.53, 1.20, 1.87) + [pv(r['p'], '< 0,001'), (r['n'], '=', 60, 0)])
+    # each gap with its base (third round): the
+    # link-break agent in the hybrid stack, where it replaces the
+    # three-failure rule (agents - hybrid), the six agents of the hybrid stack
+    # on the rule stack (hybrid - rules), then, at GOP 9-3, the link-break agent
+    # alone on the rule stack (onlyB - rules, 3.3)
     six = paired(comp_pooled('hybrid'), comp_pooled('rules'))
-    claim('P07', 'effet de l\'agent de rupture, effet des six autres : trois GOP ; GOP 9-3 (dB) ; à ce GOP, aucun gain sans l\'agent d\'accès',
-          'abaisse donc, à lui seul, le PSNR de 1,53 dB, alors que les six autres agents le relèvent de 1,52 dB. Au GOP 9-3, ces écarts sont de '
-          '2,07 et 2,02 dB, et aucun gain statistiquement significatif sur la pile à règles n\'a été détecté sans l\'agent de l\'accès au canal',
+    claim('P07', 'agent de rupture dans la pile hybride (agents − hybride), six agents sur la pile à règles (hybride − règles) : trois GOP ; '
+          'GOP 9-3 (dB) ; à ce GOP, agent de rupture seul sur la pile à règles (dB) ; aucun gain sans l\'agent d\'accès',
+          'cet agent abaisse donc de 1,53 dB le PSNR de la pile hybride, où il remplace la règle des trois échecs. Sur la pile à règles, '
+          'les six agents de la pile hybride relèvent ensemble le PSNR de 1,52 dB. Au GOP 9-3, ces écarts sont de 2,07 et 2,02 dB. À ce '
+          'GOP, seul sur la pile à règles, l\'agent de détection de rupture abaisse le PSNR de 1,42 dB … Aucun gain statistiquement '
+          'significatif sur la pile à règles n\'y a été détecté sans l\'agent de l\'accès au canal',
           [(r['d'], '=', 1.53, 2), (six['d'], '=', 1.52, 2), (paired(rev('hybrid'), rev('agents'))['d'], '=', 2.07, 2),
-           (paired(rev('hybrid'), rev('rules'))['d'], '=', 2.02, 2), (len(ablation.HYBRID) == 6, '=', True, 0),
-           (paired(rev('hybrid-noA'), rev('rules'))['p'] >= 0.05, '=', True, 0)])
+           (paired(rev('hybrid'), rev('rules'))['d'], '=', 2.02, 2), (paired(rev('rules-onlyB'), rev('rules'))['d'], '=', -1.42, 2),
+           (len(ablation.HYBRID) == 6, '=', True, 0), (paired(rev('hybrid-noA'), rev('rules'))['p'] >= 0.05, '=', True, 0)])
 
     # P08, GOP 9-3 against the PSNR threshold, per fire: the means of the six
     # stacks of the PSNR table, the bounds of the rule and agents stacks
@@ -378,7 +387,8 @@ def main():
           'et max.', 'Par agent, les écarts vont de %s pour chacun' % text, range_checks(inter, text) + [(len(inter) == 6, '=', True, 0)])
     text = '−2,07 dB [−2,61 ; −1,54], p < 0,001'
     claim('P17', 'agent de rupture dans la pile hybride, agents moins hybride, Holm sur trois GOP (E0)',
-          'Il abaisse aussi celui de la pile hybride, où il remplace la règle des trois échecs (' + text, gap_checks(inside['B'], text))
+          'Il abaisse aussi celui de la pile hybride, où il remplace la règle des trois échecs (écart agents − hybride, ' + text,
+          gap_checks(inside['B'], text))
     on_decl = ablation.effects('declared')
     claim('P17', 'déclarations, agents de l\'accès et de rupture, seuls et dans la pile hybride : effets de sens contraires',
           'Ces deux agents agissent aussi en sens contraires sur le nombre de voisins déclarés morts',

@@ -5,7 +5,7 @@ Attribution 4.0 International license (CC BY 4.0), whose legal code follows.
 They are:
 
   - data/sensors-rl/*/results/: the results of every simulation of the
-    three studies (runs.tsv), their routing counters and energy
+    four studies (runs.tsv), their routing counters and energy
     (routing.tsv), per simulation the images, the connectivity oracle
     and the declarations (images.tsv, oracle.tsv, declarations.tsv), and
     the moments of the sets of the tuned AOMDV series (sets.tsv);
@@ -17,9 +17,9 @@ They are:
     them (article/tables/, article/figures/).
 
 Attribution: M. Y. Baziz, L. Sekhri and B. Kechar, "Reinforcement Learning
-Agents in a Cross-Layer Stack for Forest Fire Video Surveillance over
-Wireless Sensor Networks", Sensors (MDPI), and this repository
-(CITATION.cff).
+for Channel Access in a Cross-Layer Stack for Forest Fire Video
+Surveillance over Wireless Sensor Networks", Sensors (MDPI), and this
+repository (CITATION.cff).
 
 Not covered: the frames of data/sensors-rl/article/galerie/, and the gallery
 figure drawn from them, are decoded from a video of the FLAME 2 dataset

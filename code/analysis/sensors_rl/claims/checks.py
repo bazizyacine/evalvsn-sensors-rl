@@ -7,8 +7,9 @@ package. A p of the text is checked in the form this package gives it
 (p_text): its value and its decimals both come from the computed p.
 
 The written form of a line is the text itself: each of its fragments
-(separated by ' … ') is found in the French sources, sensors-fr.tex and
-sections/fr_*.tex, once their LaTeX is read as plain text (plain); a line
+(separated by ' … ') is found in the French sources, sensors-fr.tex,
+sections/fr_*.tex and the Supplementary Materials, supplementary-fr.tex, once
+their LaTeX is read as plain text (plain); a line
 that checks a generated table or another file names it (source). A fragment
 the source no longer holds makes the line MISSING-IN-TEXT, and every number
 a line checks appears in its written form: a number changed in the text
@@ -107,13 +108,15 @@ def table(name):
 
 def source_text(source):
     """The plain text of a source: 'text' the French sources of the article,
-    else a file under writing/sensors-rl (a generated table, a letter in
-    Markdown, read as it is); None when it is not there (an export without
-    the text)."""
+    its Supplementary Materials included (the passages the third round moved
+    there keep their checks), else a file under writing/sensors-rl (a
+    generated table, a letter in Markdown, read as it is); None when it is
+    not there (an export without the text)."""
     if source not in _SOURCES:
         if source == 'text':
             main = os.path.join(paths.SRC, 'sensors-fr.tex')
-            files = [main] + sorted(glob.glob(os.path.join(paths.SRC, 'sections', 'fr_*.tex'))) if os.path.isfile(main) else []
+            supp = [f for f in [os.path.join(paths.SRC, 'supplementary-fr.tex')] if os.path.isfile(f)]
+            files = [main] + sorted(glob.glob(os.path.join(paths.SRC, 'sections', 'fr_*.tex'))) + supp if os.path.isfile(main) else []
         else:
             files = [f for f in [os.path.join(paths.WRITING, source)] if os.path.isfile(f)]
         read = lambda f: plain(open(f, encoding='utf-8').read()) if f.endswith('.tex') else re.sub(r'\s+', ' ', open(f, encoding='utf-8').read())

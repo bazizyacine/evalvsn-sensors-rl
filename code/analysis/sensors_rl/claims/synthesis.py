@@ -18,7 +18,9 @@ sections 3.7 and 3.9, the counts and the settings no other line recomputes:
        was not detected, the GOP at equal packet rate and the leads that stay
        lower than its effect, the 28 dB threshold, the fire variants; in the
        limits, the radio of the sets and the margin of a link, the law of the
-       decay
+       decay, and how many simulations the variants of PF and of the
+       failure distribution leave identical to the reference scenario's
+       (analysis/identical.py)
   sections 3.7 and 3.9: the simulations of the ANOVA, what the coefficient 0.1
        moves, the operations, the radio and the hellos of the costs
 
@@ -32,7 +34,7 @@ import math
 import os
 import re
 
-from ..analysis import ablation, coding, comparative, controls, overhead, quality, robustness, round2
+from ..analysis import ablation, coding, comparative, controls, identical, overhead, quality, robustness, round2
 from ..analysis import access_robustness as access_series
 from ..common import data, paths, stats
 from ..tables import plan
@@ -124,7 +126,7 @@ def claims(C):
     ar = round2.access_gops('access - rules')
     span('PSNR, pile à accès seul − pile à règles, trois GOP : min., max. ; Holm max. ; bornes min. et max. (résumé, introduction, '
          'discussion, conclusions)',
-         'sur trois feux simulés réunis, à chacun de trois codages, la première relève le rapport signal sur bruit de crête de 1,06 à 2,00 dB '
+         'à chacun de trois codages, la pile à accès seul relève le rapport signal sur bruit de crête de 1,06 à 2,00 dB '
          '(intervalles de confiance à 95 % de 0,37 à 2,62 dB, p ≤ 0,004 … cet agent en relève le PSNR aux trois GOP (+1,06 à +2,00 dB, intervalles de 0,37 à 2,62 dB, p ≤ 0,004 … La pile à accès seul '
          'dépasse la pile à règles aux trois GOP (+1,06 à +2,00 dB, intervalles de 0,37 à 2,62 dB, p ≤ 0,004 … La pile à accès seul '
          'dépasse la pile à règles aux trois GOP',
@@ -132,10 +134,9 @@ def claims(C):
          also=[(len(ar) == 3 and all(significant(e) for e in ar.values()), '=', True, 0)])
     ls = round2.learned_csma('rules', 'standard')
     span('PSNR, configurations apprises, puis figées, de la pile à accès seul − pile à règles, GOP 9-3, celui du gain maximal : min., '
-         'max. ; Holm max. ; bornes min. et max. (résumé, discussion, conclusions)',
-         'Au codage du gain maximal, ses configurations apprises … 2,02 à 2,33 dB (intervalles de 1,53 à 2,88 dB, p < 0,001 … À ce GOP, '
-         'les configurations apprises de la pile à accès seul, puis figées, dépassent aussi la pile à règles … +2,02 à +2,33 dB, '
-         'intervalles de 1,53 à 2,88 dB, p < 0,001',
+         'max. ; Holm max. ; bornes min. et max. (discussion, conclusions)',
+         'À ce GOP, les configurations apprises de la pile à accès seul, puis figées, dépassent aussi la pile à règles … Au GOP 9-3, ses '
+         'configurations apprises, puis figées, dépassent aussi la pile à règles (+2,02 à +2,33 dB, intervalles de 1,53 à 2,88 dB, p < 0,001',
          list(ls.values()), '2,02 à 2,33 dB, p < 0,001', '1,53 à 2,88 dB',
          also=[(max(ar, key=lambda s: ar[s].mean) == '9M3D' and all(significant(e) for e in ls.values()), '=', True, 0)])
     # the period of the main comparison and the one where its lead reverses at
@@ -145,7 +146,7 @@ def claims(C):
     reversed_ = [p for p, e in load.items() if significant(e, -1)] or ['p0']
     claim('PSNR, pile à accès seul − pile à règles : période d\'alarme de E0 et de cette comparaison (s) ; au GOP du gain maximal, la '
           'seule période où elle passe sous la pile à règles, Holm sur cinq périodes (s) (résumé)',
-          'À une image toutes les 9 s, sur trois feux simulés réunis … et son avance s\'inverse à 7 s',
+          'Sur trois feux simulés, à une image toutes les 9 s … Au codage du gain maximal, cette avance s\'inverse à 7 s',
           [(float(e0[0][0][1:]), '=', 9, 0), (float(reversed_[0][1:]), '=', 7, 0),
            (len(e0) == 1 and len(reversed_) == 1 and access_series.REFERENCE.period == e0[0][0]
             and abs(load[e0[0][0]].mean - ar['9M3D'].mean) < 1e-9, '=', True, 0)])
@@ -154,19 +155,15 @@ def claims(C):
          'max. (discussion)',
          '+0,02 à +0,34 dB, intervalles de −0,45 à +0,77 dB, p ≥ 0,46', la, '+0,02 à +0,34 dB, p ≥ 0,46', '−0,45 à +0,77 dB',
          also=[(all(e.holm >= 0.05 for e in la), '=', True, 0)])
-    # the four fixed, uniform settings of before the learned configurations (round2.fixed_csma): against the
-    # standard's setting, the largest in the access-only stack; each below the gain of
-    # the agent in its stack, and each below the learning agent (single tests, S08)
-    fixed = {(st, ref): list(round2.fixed_csma(st, ref).values()) for st in ('rules', 'hybrid') for ref in ('standard', 'agent')}
-    agent_gain = {'rules': ar['9M3D'], 'hybrid': stats.paired(round2.values('hybrid', 'psnr'), round2.values('hybrid-noA', 'psnr'))}
-    claim('PSNR, quatre réglages CSMA/CA fixes − les paramètres de la norme, GOP 9-3 : le plus grand, pile à accès seul (dB) ; dans chaque '
-          'pile, tous sous le gain de l\'agent et sous l\'agent qui apprend (p < 0,05, tests uniques) ; configurations figées − l\'agent, '
-          'aucun Holm < 0,05 (discussion)',
-          'Un réglage uniforme ne retrouve donc qu\'une partie du gain de l\'agent (jusqu\'à +0,71 dB dans la pile à accès seul … Au GOP '
-          '9-3, le gain entier n\'a été atteint qu\'avec des paramètres appris pour chaque nœud et chaque état',
-          [(max(e.mean for e in fixed['rules', 'standard']), '=', 0.71, 2),
-           (all(max(e.mean for e in fixed[st, 'standard']) < agent_gain[st].mean and significant(agent_gain[st])
-                and all(e.mean < 0 and e.p < 0.05 for e in fixed[st, 'agent']) for st in agent_gain), '=', True, 0),
+    # the four fixed, uniform settings of before the learned configurations (round2.fixed_csma, the
+    # supplementary section S1): each below the learning agent in its stack
+    # (single tests, S08), while no learned configuration of the access-only
+    # stack, frozen, differs from it
+    fixed = {st: list(round2.fixed_csma(st, 'agent').values()) for st in ('rules', 'hybrid')}
+    claim('PSNR, quatre paramètres CSMA/CA fixes − l\'agent qui apprend, GOP 9-3 : dans chaque pile, tous au-dessous (p < 0,05, tests '
+          'uniques) ; configurations figées de la pile à accès seul − l\'agent, aucun Holm < 0,05 (discussion)',
+          'Au GOP 9-3, le gain entier n\'a été atteint qu\'avec des paramètres appris pour chaque nœud et chaque état',
+          [(all(len(es) == 4 and all(e.mean < 0 and e.p < 0.05 for e in es) for es in fixed.values()), '=', True, 0),
            (all(e.holm >= 0.05 for e in la), '=', True, 0)])
     lh = round2.learned_csma('hybrid', 'agent')
     gap('PSNR, configuration k4 figée de la pile hybride − l\'agent qui apprend, GOP 9-3, Holm sur quatre : la seule des quatre sous '
@@ -186,6 +183,67 @@ def claims(C):
          '−0,23 à +0,02 dB, intervalles de −0,66 à +0,69 dB, p ≥ 0,84 … −0,23 à +0,02 dB (intervalles de −0,66 à +0,69 dB, p ≥ 0,84',
          list(ha.values()), '−0,23 à +0,02 dB, p ≥ 0,84', '−0,66 à +0,69 dB',
          also=[(len(ha) == 3 and all(e.holm >= 0.05 for e in ha.values()), '=', True, 0)])
+    claim('PSNR, coefficient de qualité 0,01 : pile hybride − pile à accès seul, aucun Holm < 0,05 aux trois GOP ; pile à accès seul − '
+          'pile à règles, Holm < 0,05 aux trois GOP ; au GOP 9-3, dans la pile hybride, l\'agent de l\'accès au canal le seul des six '
+          'au-dessus de sa règle avec Holm < 0,05 (résumé)',
+          'le gain détecté vient de l\'accès au canal',
+          [(all(e.holm >= 0.05 for e in ha.values()) and all(significant(e) for e in ar.values())
+            and [x for x, e in inside.items() if x != 'B' and significant(e)] == ['A'], '=', True, 0)])
+    # the eight learned configurations, frozen, against the learning agent of
+    # their stack (S08 checks them in 3.3): seven without a detected
+    # difference, four in the access-only stack and three in the hybrid
+    # stack, and the eighth, the hybrid stack's k4, below the agent
+    seven = la + [lh[k] for k in round2.CONFIGURATIONS[:3]]
+    span('PSNR, configurations figées − l\'agent qui apprend, piles à accès seul et hybride, les sept sans la k4 de la pile hybride, '
+         'GOP 9-3 : min., max. ; Holm min. ; bornes min. et max. ; aucun Holm < 0,05, la k4 seule sous l\'agent (résumé, introduction, '
+         'conclusions)',
+         'entre sept des huit configurations apprises, puis figées, et l\'agent qui apprend (+0,02 à +0,48 dB, intervalles de −0,45 à '
+         '+0,89 dB, p ≥ 0,070 … dans les piles à accès seul et hybride, aucune différence statistiquement significative n\'a été détectée '
+         'entre sept des huit configurations d\'accès apprises, puis figées, et l\'agent qui apprend (+0,02 à +0,48 dB, intervalles de '
+         '−0,45 à +0,89 dB, p ≥ 0,070 … aucune différence statistiquement significative n\'a été détectée entre sept des huit '
+         'configurations figées et l\'agent qui apprend (+0,02 à +0,48 dB, intervalles de −0,45 à +0,89 dB, p ≥ 0,070',
+         seven, '+0,02 à +0,48 dB, p ≥ 0,070', '−0,45 à +0,89 dB',
+         also=[(len(seven) == 7 and all(e.holm >= 0.05 for e in seven) and len(lh) == 4
+                and [k for k, e in lh.items() if significant(e, -1)] == [4], '=', True, 0)])
+    gap('PSNR, la huitième configuration figée, k4 de la pile hybride − l\'agent qui apprend, GOP 9-3, Holm sur quatre (résumé, '
+        'introduction, conclusions)',
+        'La huitième (pile hybride) passe sous lui (−2,06 dB [−2,45 ; −1,66], p < 0,001 … La huitième, dans la pile hybride, passe '
+        'sous l\'agent qui apprend (−2,06 dB [−2,45 ; −1,66], p < 0,001', lh[4], written='−2,06 dB [−2,45 ; −1,66], p < 0,001')
+    out = [k for k, e in lh.items() if round2.flagged(e)]
+    claim('PSNR, configurations figées − l\'agent qui apprend, les sept : intervalles sans zéro avec Holm ≥ 0,05, k2 et k3 de la pile '
+          'hybride seules, leurs écarts positifs (introduction, conclusions)',
+          'Deux de ces intervalles, dans la pile hybride, excluent toutefois zéro en faveur de la configuration figée',
+          [(out == [2, 3] and all(lh[k].mean > 0 for k in out) and not any(round2.flagged(e) for e in la), '=', True, 0)])
+    # the agents of the power, of the congestion and of the discovery (limits):
+    # the power agent leaves the 60 simulations of its rule unchanged, every
+    # column, alone on the rule stack and in the hybrid stack; the two others
+    # leave their initial choice for a share of their node-state pairs
+    # (agent-trace.tsv, the decisions table) with no effect detected, alone
+    # (Holm over seven) and in the hybrid stack (Holm over six)
+    cols = ('psnr', 'ssim', 'loss', 'm1loss', 'usable', 'delay_mean', 'declared', 'false_declared')
+    same_t = []
+    for a, b in (('rules-onlyT', 'rules'), ('hybrid-noT', 'hybrid')):
+        va, vb = ({c: ablation.values(arm, c) for c in cols} for arm in (a, b))
+        same_t.append(sum(all(va[c].get(k) == vb[c][k] for c in cols) for k in vb['psnr']))
+    claim('agent de puissance, GOP 9-3 : seul sur la pile à règles et dans la pile hybride, simulations identiques à celles de sa règle, '
+          'toutes les colonnes, sur 60 (limites)',
+          'seul sur la pile à règles comme dans la pile hybride, il laisse ses 60 simulations identiques à celles de sa règle',
+          [(min(same_t), '=', 60, 0), (len(ablation.values('rules', 'psnr')), '=', 60, 0)])
+    changed = {r['agent']: float(r['changed']) for r in data.read_tsv('agent-trace.tsv') or ()
+               if r['arm'] == 'hybrid' and r['t'] == '999' and r['changed']}
+    claim('agents de la congestion et de la découverte, pile hybride, GOP 9-3 : couples de nœud et d\'état hors du choix initial (%) '
+          '(limites)',
+          'Les agents de la congestion et de la découverte quittent en revanche leur choix initial pour 19,8 et 38,6 % de leurs couples de '
+          'nœud et d\'état',
+          [(changed.get('congestion'), '=', 19.8, 1), (changed.get('discovery'), '=', 38.6, 1)])
+    span('PSNR, agents de la congestion et de la découverte, GOP 9-3, seuls sur la pile à règles, Holm sur sept : écarts dans cet '
+         'ordre ; bornes min. et max. ; Holm de chacun (limites)',
+         'quand chacun est ajouté seul à la pile à règles (0,00 et −0,10 dB, intervalles de −0,63 à +0,43 dB, p = 1,00 pour les deux',
+         [alone['C'], alone['D']], '0,00 et −0,10 dB, p = 1,00', '−0,63 à +0,43 dB', ordered=True)
+    span('PSNR, agents de la congestion et de la découverte, GOP 9-3, dans la pile hybride, Holm sur six : écarts dans cet ordre ; '
+         'bornes min. et max. ; Holm de chacun (limites)',
+         'Aucun ne l\'a été non plus dans la pile hybride (+0,04 et +0,09 dB, intervalles de −0,32 à +0,50 dB, p = 1,00 pour les deux',
+         [inside['C'], inside['D']], '+0,04 et +0,09 dB, p = 1,00', '−0,32 à +0,50 dB', ordered=True)
     claim('pile retenue par la règle de choix, dans son domaine : période d\'alarme (s) et espacement de la grille (m) de E0, où la perte '
           'du niveau M1 est comparée ; pile hybride − pile à accès seul, aucun Holm < 0,05 aux trois GOP (discussion, conclusions)',
           'À T = 9 s, la pile hybride conserve aussi cette protection … À T = 9 s, sur la grille de 40 m et au coefficient de qualité 0,01, '
@@ -243,9 +301,8 @@ def claims(C):
     greedy, decay = ({ref: round2.link_break(lv, ref) for ref in round2.BREAK_REFERENCES} for lv, _ in round2.LEVELS)
     gained, slow = list(greedy['agents'].values()), list(decay['agents'].values())
     span('PSNR, agent de détection de rupture sans exploration − pile à agents, trois GOP : min., max. ; Holm max. ; bornes min. et max. '
-         '(résumé, introduction)',
-         'fait gagner à la pile à agents 1,39 à 2,21 dB (intervalles de 0,71 à 2,62 dB, p < 0,001 … gagne de 1,39 à 2,21 dB selon le GOP '
-         '(intervalles de 0,71 à 2,62 dB, p < 0,001',
+         '(introduction)',
+         'gagne de 1,39 à 2,21 dB selon le GOP (intervalles de 0,71 à 2,62 dB, p < 0,001',
          gained, '1,39 à 2,21 dB, p < 0,001', '0,71 à 2,62 dB')
     text = ('Aux trois GOP, elle gagne 1,18 à 1,72 dB quand décroît l\'exploration de son seul agent de détection de rupture, et 1,39 à '
             '2,21 dB sans cette exploration (intervalles de 0,63 à 2,62 dB pour les deux gains, p < 0,001 … Quand seule '
@@ -301,9 +358,11 @@ def claims(C):
     gap('PSNR, pile hybride − pile à règles, trois GOP, 60 graines (introduction, conclusions)',
         '+1,52 dB [1,12 ; 1,92], p < 0,001 … dépasse la pile à règles de 1,52 dB [1,12 ; 1,92] sur les trois GOP (p < 0,001',
         comparative.per_seed(psnr, 'hybrid', 'rules')[0])
-    gap('PSNR, pile hybride sans exploration − pile hybride figée, GOP 9-3, Holm sur quatre (discussion, conclusions)',
-        '+1,61 dB [1,11 ; 2,10], p < 0,001 … Au GOP 9-3, la pile '
-        'hybride qui apprend sans explorer dépasse la pile hybride figée', round2.crossing()['learning alone'])
+    gap('PSNR, pile hybride sans exploration − pile hybride figée sur le choix initial de ses agents, GOP 9-3, Holm sur quatre '
+        '(discussion, conclusions)',
+        'l\'apprentissage glouton dépasse la politique figée sur le choix initial de ses six agents (+1,61 dB [1,11 ; 2,10], '
+        'p < 0,001 … Au GOP 9-3, la pile hybride à apprentissage glouton dépasse la même pile figée sur le choix initial de ses agents',
+        round2.crossing()['learning alone'], written='+1,61 dB [1,11 ; 2,10], p < 0,001')
     gap('perte du niveau M1, pile hybride − pile à règles, trois GOP, 60 graines (discussion, conclusions)',
         '−4,4 points [−6,7 ; −2,2], p < 0,001',
         comparative.per_seed(m1, 'hybrid', 'rules')[0])
@@ -389,6 +448,20 @@ def claims(C):
           [(all(significant(e) for e in list(gain.values()) + list(again.values())) and len(gain) == len(again) == 7, '=', True, 0),
            (significant(robustness.fire()['reference']['psnr']), '=', True, 0),
            (min(AZ), '=', 0.15, 2), (max(AZ), '=', 1.65, 2), (min(PF), '=', 0, 0), (max(PF), '=', 0.75, 2)])
+    # the same variants against the reference scenario, simulation by simulation
+    bounds = identical.failure_bounds()
+    changes = [identical.declared_change(s, v) for v in identical.FAILURES for s in access_series.STACKS]
+    reference = {c['firefail'][0] for c in changes if 'firefail' in c}
+    claim('variantes de PF et de la loi des instants de panne, trois piles : simulations sur 60 qui diffèrent de celle du scénario de '
+          'référence de même graine (les colonnes de mesure de runs.tsv que les deux fournissent), min. et max. ; leurs déclarations ne '
+          'changent que firefail (PF de référence 0,5) ou firefaildist (limites ; report --only identical)',
+          'Sous les valeurs de PF autres que 0,5 et la seconde loi, seules 9 à 21 des 60 simulations de chaque pile diffèrent de celles '
+          'du scénario de référence. Ces variantes ne changent en effet que les pannes avant combustion',
+          [(None if bounds is None else bounds[0], '=', 9, 0), (None if bounds is None else bounds[1], '=', 21, 0),
+           (data.SEEDS, '=', 60, 0), (all(c is not None and set(c) <= {'firefail', 'firefaildist'} for c in changes), '=', True, 0),
+           ([v for v in identical.FAILURES if v.startswith('pf')] == [v for v in robustness.FIRE_VARIANTS if v.startswith('pf')]
+            and [v for v in identical.FAILURES if v.startswith('fd')] == ['fd1'], '=', True, 0),
+           (float(reference.pop()) if len(reference) == 1 else None, '=', 0.5, 1)])
     # the limits: the margin of a 40 m link (P38, section 3.4, from the settings
     # of code/campaign; the simulator's speed of light) and the law of the decay
     lam = 3e8 / parameter('freq_')

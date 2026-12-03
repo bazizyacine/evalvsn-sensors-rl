@@ -33,7 +33,7 @@ import numpy as np
 
 from ..common import data, stats
 from ..common.notation import half_up
-from . import ablation, access_robustness, coding, comparative, controls, quality, robustness, round2
+from . import ablation, access_robustness, coding, comparative, controls, fresh_seeds, quality, robustness, round2
 
 ALPHA = 0.05
 GOP = data.GOP
@@ -165,6 +165,11 @@ def blocks():
                  stats.paired(round2.values('%s-%s-s11' % (st, setting), 'psnr'), round2.values(round2.REFERENCES[st][ref], 'psnr')))
                 for ref in ('agent', 'standard') for st in ('rules', 'hybrid') for setting, *_ in round2.SETTINGS]
     add(_single('E2', 'the single tests of E2: PSNR outside the families, the other measures', singles))
+    # the series of fresh seeds (study 12, third round): its two single tests,
+    # on 60 seeds no other block holds, once the article takes them
+    if fresh_seeds.active():
+        add(_single('E2', 'the series of fresh seeds, GOP 9-3', [('PSNR, %s, fresh seeds' % c, fresh_seeds.test(c))
+                                                                 for c in fresh_seeds.COMPARISONS]))
 
     # E3, the adaptation of the agents
     add(_family('E3', 'frozen', 3, 'PSNR (dB), hybrid - hybrid-frozen, per GOP', quality.gops('hybrid', 'hybrid-frozen', 'psnr'), GOP.get))

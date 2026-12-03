@@ -19,12 +19,13 @@ FIGURES_SRC = os.path.join(SRC, 'figures-src')
 # the root of the repository (run_sets.sh's default).
 SETS = os.environ.get('SETS_DIR') or os.path.join(ROOT, 'sets')
 STUDIES = os.path.join(ROOT, 'data', 'sensors-rl')
-# The article's three studies, folders of STUDIES: the main study (E0), the
-# controls of the first review round and those of the second. Every path to
-# them goes through these names.
+# The article's studies, folders of STUDIES: the main study (E0), the
+# controls of the first review round and those of the second, and the
+# fresh-seed series of the third. Every path to them goes through these names.
 STUDY_E0 = '0-comparative'
 STUDY_R1 = '1-round1'
 STUDY_R2 = '2-round2'
+STUDY_R3 = '3-round3'
 CAMPAIGN = os.path.join(ROOT, 'code', 'campaign')
 CONF = os.path.join(CAMPAIGN, 'sets.conf')
 IPFILES = os.path.join(CAMPAIGN, 'ipFiles')

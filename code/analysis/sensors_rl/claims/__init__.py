@@ -6,7 +6,8 @@ packets received in time, the families and the assumptions of the tests;
 tables.py, the tables of the results row by row; methods.py, section 2;
 round2.py, the controls of study 11, and access_robustness.py, its tranche T7;
 synthesis.py, the abstract, the introduction, the discussion and the
-conclusions), each OK, DIFFERS or MISSING. A p of the text is checked in the text's form
+conclusions; fresh_seeds.py, S15, the series of fresh seeds of study 12, the
+third round), each OK, DIFFERS or MISSING. A p of the text is checked in the text's form
 (checks.p_text). The written form of each line is found in
 the French text (or in the file it names), else the line is
 MISSING-IN-TEXT; and every interval and every p of the French text lies in

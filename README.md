@@ -1,8 +1,8 @@
-# evalvsn-sensors-rl — EvalVSN: Reinforcement Learning Agents in a Cross-Layer Stack for Forest Fire Video Surveillance over Wireless Sensor Networks
+# evalvsn-sensors-rl — EvalVSN: Reinforcement Learning for Channel Access in a Cross-Layer Stack for Forest Fire Video Surveillance over Wireless Sensor Networks
 
-Supporting material for the article *Reinforcement Learning Agents in a Cross-Layer Stack for Forest Fire Video Surveillance over Wireless Sensor Networks* (M. Y. Baziz, L. Sekhri
-and B. Kechar), in the second round of review at *Sensors* (MDPI). This
-release, v2.1.4, is the version of the manuscript revised for that round:
+Supporting material for the article *Reinforcement Learning for Channel Access in a Cross-Layer Stack for Forest Fire Video Surveillance over Wireless Sensor Networks* (M. Y. Baziz, L. Sekhri
+and B. Kechar), in the third round of review at *Sensors* (MDPI). This
+release, v2.1.5, is the version of the manuscript revised for that round:
 the code that ran the simulations, the results of every simulation and the
 commands that reproduce them.
 
@@ -10,27 +10,28 @@ commands that reproduce them.
 |---|---|
 | `code/evalvsn/` | the EvalVSN tool, which codes the video of the camera and evaluates it at the sink (C++11 with GNU extensions, gnu++0x, OpenCV 4.6), with its `CMakeLists.txt` |
 | `code/ns2/` | `modules/ns-2.35/`, every file added to or modified in ns-2.35, at its path under `ns-2.35/`: the cross-layer routing agent `aomdv_qpv/` (AOMDV Quality Prioritized Video, AOMDV_QPV) with its learning agents, the derived 802.15.4 MAC and PHY, the power monitor and the fire propagation model under `mac/`, the priority interface queue under `queue/`, the video source and sink under `evalvsn/`, and the release files they touch, `aomdv/` among them; `build.sh`, which builds ns-2.35 with them; a `README.md` that lists them, with the switches of the revision's experiments |
-| `code/campaign/` | the simulation scripts: `run_sets.sh` runs the simulations of a set, `sets.conf` declares the sets of the three studies, `ipFiles/` holds their encoder files |
+| `code/campaign/` | the simulation scripts: `run_sets.sh` runs the simulations of a set, `sets.conf` declares the sets of the four studies, `ipFiles/` holds their encoder files |
 | `code/metrics/` | the measurement scripts: the measurements of each simulation, the connectivity oracle, the routing counters (`routing_events.py`) and one row per simulation (`compile_runs.py`) |
 | `code/analysis/` | `sensors_rl`, the article's package, one entry point (`python3 -m sensors_rl`, run from `code/analysis/`): the compilation of the simulations and of the codec (`compile/`), the paired tests with Holm correction, the analyses of variance and the checks of their assumptions (`analysis/`), the tables (`tables/`), the figures (`figures/`) and the check of every number of the text (`claims/`) |
-| `data/sensors-rl/` | the three studies, each with its `sets.txt`, a `README.md` and `results/`, whose `runs.tsv` holds one row per simulation: `0-comparative/` (the 36 sets of the main study, experiment E0), `1-round1/` (the 261 sets of the other experiments, run for the first review round) and `2-round2/` (the 143 sets of the second round: its controls, the learned configurations of the channel access, whose frozen policies are in `policies/`, and the access-only stack in E4 and E5); and `article/`, the measurements behind every number of the article: `comparative.tsv`, `revision.tsv` and `round2.tsv`, one row per simulation, and the files listed below |
+| `data/sensors-rl/` | the four studies, each with its `sets.txt`, a `README.md` and `results/`, whose `runs.tsv` holds one row per simulation: `0-comparative/` (the 36 sets of the main study, experiment E0), `1-round1/` (the 261 sets of the other experiments, run for the first review round), `2-round2/` (the 143 sets of the second round: its controls, the learned configurations of the channel access, whose frozen policies are in `policies/`, and the access-only stack in E4 and E5) and `3-round3/` (the 9 sets of the third round: the series of fresh seeds of E2, the rule, access-only and hybrid stacks on 60 seeds no other simulation uses); and `article/`, the measurements behind every number of the article: `comparative.tsv`, `revision.tsv` and `round2.tsv`, one row per simulation, and the files listed below |
 | `article/figures-src/icons/` | the Twemoji pictograms of Figure 2 (Twitter, Inc and other contributors, CC BY 4.0, license beside them); the package writes the article's tables and figures under `article/tables/` and `article/figures/` |
 | `LICENSE`, `LICENSE-data`, `code/ns2/LICENSE-GPL-2.0` | the licenses: GPL-3.0 for the EvalVSN tool and the scripts, GPL-2.0 or later for the files of the ns-2 modules written by the authors, CC BY 4.0 for the data (see License) |
 | `CITATION.cff`, `.zenodo.json` | the reference of this release, and its record at Zenodo |
 
 The paths below are given from the root of the repository. The comments of
-the code call the three studies 09, 10 and 11.
+the code call the four studies 09, 10, 11 and 12.
 
 ## The experimental plan
 
 The article's plan (its Table 6) holds six experiments, E0 to E5. An
 experiment holds one or several series of its factor; the families of Holm's
-correction are those of the article's table of families (`FAMILIES` in
+correction are those of the table of families of the article's Supplementary
+Materials (Table S1; `FAMILIES` in
 `code/analysis/sensors_rl/tables/plan.py`, printed by
 `report --only plan`). A configuration is one set: one
 stack, one fire, one GOP and one level of the factor, simulated as many times
 as `code/campaign/sets.conf` declares;
-`code/analysis/sensors_rl/tables/plan.py` counts them from the three
+`code/analysis/sensors_rl/tables/plan.py` counts them from the four
 `sets.txt` and writes the table. 24 sets of `2-round2`, the fixed settings of
 the channel access (480 simulations), stay outside the plan: the learned
 configurations replaced them, and the article reports them as the first
@@ -40,7 +41,7 @@ version of that series.
 |---|---|---|---|
 | E0 | Effect of the stack, the fire and the GOP | 36 (720) | `data/sensors-rl/0-comparative/` |
 | E1 | Implementation of AOMDV (series: control AOMDV, AOMDV with cross-layer timers) | 18 (360) | `data/sensors-rl/1-round1/` |
-| E2 | Contribution of each decision (series: access only, learned configurations) | 77 (1388) | `data/sensors-rl/1-round1/`, `data/sensors-rl/2-round2/` |
+| E2 | Contribution of each decision (series: access only, learned configurations, fresh seeds) | 78 (1560) + 8 development runs (8) | `data/sensors-rl/1-round1/`, `data/sensors-rl/2-round2/`, `data/sensors-rl/3-round3/` |
 | E3 | Adaptation of the agents (series: frozen, exploration only or learning only, decaying ε, link break) | 48 (960) | `data/sensors-rl/1-round1/`, `data/sensors-rl/2-round2/` |
 | E4 | Video coding, GOP volume and quality coefficient (series: equal rate, coefficient 0.1) | 33 (660) | `data/sensors-rl/1-round1/`, `data/sensors-rl/2-round2/` |
 | E5 | Scope of the differences between the stacks (series: load, fire, scenario) | 198 (3960) | `data/sensors-rl/1-round1/`, `data/sensors-rl/2-round2/` |
@@ -176,8 +177,9 @@ python3 -m sensors_rl report --only comparative   # paired tests, Holm, ANOVA
 python3 -m sensors_rl tables                      # the tables, both editions
 ```
 
-The other experiments run the same way, from the `sets.txt` of `1-round1` and
-`2-round2`: "The exact commands, in order", below.
+The other experiments run the same way, from the `sets.txt` of `1-round1`,
+`2-round2` and `3-round3`, the last on seeds of its own: "The exact commands,
+in order", below.
 
 The stacks (AOMDV, the rule stack, the agents stack, the hybrid stack), the
 fires (F1, F2, F3) and the GOP structures (3-9, 6-6 and 9-3, set by the GOP
@@ -205,10 +207,10 @@ number can be checked without rerunning a simulation.
 
 ## The raw results
 
-This release archives the raw result of every simulation of the three
-studies, 720, 5220 and 2708 simulations: those the article
-reads and, in `2-round2`, the 480 of the fixed settings its plan leaves
-out. The per-packet traces are not included.
+This release archives the raw result of every simulation of the four
+studies, 720, 5220, 2708 and 180 simulations: those the
+article reads and, in `2-round2`, the 480 of the fixed settings its
+plan leaves out. The per-packet traces are not included.
 
 ### What each file of the measurements is
 
@@ -220,11 +222,13 @@ A writer named `data --only NAME` is the command
 | `data/sensors-rl/0-comparative/results/runs.tsv` | the 720 simulations of the main study (E0), one row each | `code/metrics/compile_runs.py` |
 | `data/sensors-rl/1-round1/results/runs.tsv` | the 5220 simulations of the 261 sets of the first round, one row each | `code/metrics/compile_runs.py` |
 | `data/sensors-rl/2-round2/results/runs.tsv` | the 2708 simulations of the 143 sets of the second round, one row each | `code/metrics/compile_runs.py` |
+| `data/sensors-rl/3-round3/results/runs.tsv` | the 180 simulations of the 9 sets of the third round, the series of fresh seeds, one row each | `code/metrics/compile_runs.py --seed-base=set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40-fresh` |
 | `data/sensors-rl/0-comparative/results/routing.tsv` | route requests, route errors, MAC drops, route-queue refusals, route replies, hellos and energy per simulation of the main study | `code/metrics/routing_events.py` |
 | `data/sensors-rl/*/results/images.tsv`, `oracle.tsv`, `declarations.tsv` | per simulation: the PSNR, SSIM and loss of each priority level of each image at the sink; the lost packets recoverable or not by the connectivity oracle; what each declaration of a dead neighbor hits | `code/metrics/compile_runs.py --tables` |
 | `data/sensors-rl/1-round1/results/sets.tsv` | the moments of each set's graphs (mean, standard deviation and count of each metric: energy per node and per network, lifetime among them) for the nine sets of the tuned AOMDV series of E1, one row each; no tool reads it | `code/metrics/setGraphs.pl`, per set |
 | `data/sensors-rl/1-round1/sets.txt`, `README.md` | the 261 sets of the first round, by experiment and series | |
 | `data/sensors-rl/2-round2/sets.txt`, `README.md` | the 143 sets of the second round, by control, and the protocols of the learned configurations and of the access-only stack in E4 and E5 | |
+| `data/sensors-rl/3-round3/sets.txt`, `README.md` | the 9 sets of the series of fresh seeds, its 60 seeds and its two tests, fixed before its first simulation | |
 | `data/sensors-rl/2-round2/policies/` | the 8 frozen configurations of the channel access, per node and state, which the replays of E2 read: 4 for the access-only stack, 4 for the hybrid stack | the development runs (`rl_access_dump`) |
 | `data/sensors-rl/article/comparative.tsv` | one row per simulation of E0 (see above) | `data --only comparative` |
 | `data/sensors-rl/article/fire-map-F1.tsv` to `fire-map-F3.tsv` | the state of each node at the instant the scenario figure draws, per fire | `data --only comparative` |
@@ -254,14 +258,17 @@ losses are the same numbers.
 
 ### The seeds
 
-Every set of the three studies takes the seeds of
+Every set of the first three studies takes the seeds of
 `set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40-<fire>`, `<fire>` being `fire`,
-`fire2` or `fire3`: the seed of realisation k is
+`fire2` or `fire3`, the 60 seeds of the main study; every set of
+`3-round3`, the series of fresh seeds, those of
+`set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40-fresh-<fire>`, 60 seeds no
+other set uses. The seed of realisation k is
 `cksum("<that name>-<k>") mod 900000 + 1` (`seed_for` in
 `code/campaign/run_sets.sh`), the column `seed` of `runs.tsv`, checked
 against the seed each set's log recorded. The one simulation of a development
-run of `2-round2` is one of realisations 21 and 22 of that series (`realisation=K` in
-its knobs), and runs as `r01`.
+run of `2-round2` is one of realisations 21 and 22 of the main study's series
+(`realisation=K` in its knobs), and runs as `r01`.
 
 ### Replaying one simulation
 
@@ -278,14 +285,26 @@ bash run_sets.sh --sims=1 --seed=45026 set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40-f
 The run writes the realisation under `sets/<set>/r01/` (under `SETS_DIR`
 when it is set), whatever its index in the campaign; its `sim/mt.dat` holds,
 as written, the PSNR, SSIM and losses of the row (`set`, `r01`) of
-`data/sensors-rl/0-comparative/results/runs.tsv`. Built as above, the
+`data/sensors-rl/0-comparative/results/runs.tsv`. A simulation of the series
+of fresh seeds replays the same way from its own seed; the first realisation
+of the hybrid stack under F1:
+
+```bash
+bash run_sets.sh --sims=1 --seed=406832 set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40-fire-hybrid-fresh-s12
+```
+
+and its `sim/mt.dat` holds the row (`set`, `r01`) of
+`data/sensors-rl/3-round3/results/runs.tsv`. Built as above, the
 simulator and EvalVSN replay the campaigns bit for bit: on 14 November 2026,
 the 20 realisations of this set and one realisation of nine other sets of
 the main study and of the first round wrote reception traces, packet traces
 and decoded images identical, byte for byte, to those of the campaigns. The
 simulator has since gained the switches of the second round, off by default:
 built from this release's modules on 22 November 2026, it replayed the same way
-the first realisation of eighteen sets of the three studies.
+the first realisation of eighteen sets of the first three studies. On
+2 December 2026, before the series of fresh seeds, the first realisation of
+its three reference sets under F1 gave again every value of their rows
+(`data/sensors-rl/3-round3/README.md`).
 
 ### The exact commands, in order
 
@@ -311,20 +330,24 @@ sums:
    `--resume`, which keeps the realisations already harvested). A
    simulation takes 1.5 to 3.5 minutes on one core, a set of 20
    simulations 30 to 70 minutes, and a set keeps about 3.8 GB of traces,
-   decoded frames and log: the 440 sets, 8648 simulations, take about
+   decoded frames and log: the 449 sets, 8828 simulations, take about
    370 hours of one core and 1.7 TB of
    disk. `code/campaign/` holds one campaign at a time (`run_sets.sh`
    takes a lock there): run sets in parallel from separate copies of the
    repository. The replays of `2-round2` read the frozen policies of
-   `data/sensors-rl/2-round2/policies/`, which this repository holds.
+   `data/sensors-rl/2-round2/policies/`, which this repository holds. The
+   series of fresh seeds, `3-round3`, takes the seeds of `$BASE-fresh-<fire>`
+   instead of those of the main study.
 
    ```bash
    cd code/campaign
    BASE=set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40
-   for study in 0-comparative 1-round1 2-round2; do
+   for study in 0-comparative 1-round1 2-round2 3-round3; do
+     seeds=$BASE
+     [ $study = 3-round3 ] && seeds=$BASE-fresh
      for s in $(cat ../../data/sensors-rl/$study/sets.txt); do
        fire=$(sed -E 's/.*-d[0-9]+-(fire[23]?)(-.*)?$/\1/' <<<"$s")
-       bash run_sets.sh --seed-name=$BASE-$fire "$s"
+       bash run_sets.sh --seed-name=$seeds-$fire "$s"
      done
    done
    ```
@@ -337,17 +360,21 @@ sums:
    cd ../metrics
    python3 routing_events.py -o ../../data/sensors-rl/0-comparative/results/routing.tsv \
      $(cat ../../data/sensors-rl/0-comparative/sets.txt)
-   for s in $(cat ../../data/sensors-rl/1-round1/sets.txt ../../data/sensors-rl/2-round2/sets.txt); do
+   for s in $(cat ../../data/sensors-rl/1-round1/sets.txt ../../data/sensors-rl/2-round2/sets.txt \
+       ../../data/sensors-rl/3-round3/sets.txt); do
      python3 routing_events.py -o ../../sets/$s/events.tsv "$s"
    done
    ```
 
-3. The raw results, one row per simulation:
+3. The raw results, one row per simulation, each seed checked against the
+   one the set's log recorded (`--seed-base`, the name the study pairs its
+   sets on):
 
    ```bash
    python3 compile_runs.py --seed-base=set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40 sensors-rl/0-comparative
    python3 compile_runs.py --seed-base=set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40 sensors-rl/1-round1
    python3 compile_runs.py --seed-base=set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40 sensors-rl/2-round2
+   python3 compile_runs.py --seed-base=set_AOMDV_QPV_GC-PN-0p03-13_p9-n100-d40-fresh sensors-rl/3-round3
    ```
 
    and, per simulation, the images, the oracle and the declarations: the same
@@ -369,7 +396,7 @@ sums:
    stored file stays.
 
 5. The tables and figures, from `data/sensors-rl/article/` and the results
-   of the three studies alone: no simulation is needed from here on. The
+   of the four studies alone: no simulation is needed from here on. The
    `tables` step writes, under `article/tables/`, the article's tables and
    their French counterparts, their names starting with `en_` and `fr_`; the
    `figures` step writes `article/figures/`.
@@ -401,6 +428,8 @@ sums:
    | `round2` | the controls of the second round, the learned configurations and the fixed settings | `sensors_rl/analysis/round2.py` |
    | `assumptions` | the assumptions of the tests: normality, sphericity, rank tests | `sensors_rl/analysis/assumptions.py` |
    | `access-robustness` | the access-only stack in the series of E4 and E5 | `sensors_rl/analysis/access_robustness.py` |
+   | `fresh` | the series of fresh seeds of E2 (`3-round3`): its seeds, the two tests and the means per stack | `sensors_rl/analysis/fresh_seeds.py` |
+   | `identical` | the simulations of the fire series of E5 identical, seed by seed, to the reference scenario's | `sensors_rl/analysis/identical.py` |
 
 ### Each table of the revised article
 
@@ -412,20 +441,20 @@ sums:
 | 4, Agents and the rules they replace | written in the article | |
 | 5, Metrics of the results | written in the article | |
 | 6, Experimental plan: 20 simulations per configuration, one per development run | `sensors_rl/tables/plan.py` | `report --only plan` |
-| 7, Families of the Holm correction | `sensors_rl/tables/plan.py` | `report --only plan` |
-| 8, PSNR at the sink, mean ± half-width of the 95% confidence interval | `sensors_rl/tables/comparative.py` | `report --only comparative` |
-| 9, Ablations at GOP 9-3, means over 60 seeds: agent minus its rule, 95% confidence interval in brackets; link-break detection in the hybrid stack: agents stack minus hybrid stack, p of its E0 family | `sensors_rl/tables/ablation.py` | `report --only ablation` |
-| 10, Agent decisions at GOP 9-3, means per simulation | `sensors_rl/tables/controls.py` |  |
-| 11, Controls at GOP 9-3, means over 60 seeds; learned, then frozen: mean of the four configurations (240 simulations) | `sensors_rl/tables/controls.py` | `report --only controls` |
-| 12, PSNR differences by cell, 95% confidence interval in brackets, corrected p for E0; the access-only stack is tested by GOP | `sensors_rl/tables/comparative.py` | `report --only comparative` |
-| 13, Image quality and packet delay, means over 60 seeds | `sensors_rl/tables/quality.py` | `report --only quality` |
-| 14, Repeated-measures analysis of the PSNR, 540 simulations over 60 seeds, 95% confidence interval in brackets; dash: between-seed term, not corrected | `sensors_rl/tables/comparative.py` | `report --only comparative` |
-| 15, GOP at T = 9 s and at equal rate, means over 60 seeds; T: alarm period | `sensors_rl/tables/coding.py` | `claims`, rows P26, the tests at equal rate |
-| 16, Quality coefficient at GOP 9-3, means over 60 seeds | `sensors_rl/tables/coding.py` | `report --only coding`, the tests of the coefficient 0.1 |
-| 17, Alarm period T at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
-| 18, Fire parameters at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
-| 19, Scenario variants at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets; reference: fire video, 40 m grid | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
-| 20, Costs of the stacks at GOP 9-3, means over 60 seeds | `sensors_rl/tables/overhead.py` | `report --only overhead` |
+| 7, PSNR at the sink, mean ± half-width of the 95% confidence interval | `sensors_rl/tables/comparative.py` | `report --only comparative` |
+| 8, Ablations at GOP 9-3, means over 60 seeds: agent minus its rule, 95% confidence interval in brackets; link-break detection in the hybrid stack: agents stack minus hybrid stack, p of its E0 family | `sensors_rl/tables/ablation.py` | `report --only ablation` |
+| 9, Agent decisions at GOP 9-3, means per simulation | `sensors_rl/tables/controls.py` |  |
+| 10, Controls at GOP 9-3, means over 60 seeds; learned, then frozen: mean of the four configurations (240 simulations) | `sensors_rl/tables/controls.py` | `report --only controls` |
+| 11, PSNR differences by cell, 95% confidence interval in brackets, corrected p for E0; the access-only stack is tested by GOP | `sensors_rl/tables/comparative.py` | `report --only comparative` |
+| 12, Image quality and packet delay, means over 60 seeds | `sensors_rl/tables/quality.py` | `report --only quality` |
+| 13, Repeated-measures analysis of the PSNR, 540 simulations over 60 seeds, 95% confidence interval in brackets; dash: between-seed term, not corrected | `sensors_rl/tables/comparative.py` | `report --only comparative` |
+| 14, GOP at T = 9 s and at equal rate, means over 60 seeds; T: alarm period | `sensors_rl/tables/coding.py` | `claims`, rows P26, the tests at equal rate |
+| 15, Quality coefficient at GOP 9-3, means over 60 seeds | `sensors_rl/tables/coding.py` | `report --only coding`, the tests of the coefficient 0.1 |
+| 16, Alarm period T at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
+| 17, Fire parameters at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
+| 18, Scenario variants at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets; reference: fire video, 40 m grid | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
+| 19, Costs of the stacks at GOP 9-3, means over 60 seeds | `sensors_rl/tables/overhead.py` | `report --only overhead` |
+| S1, Families of the Holm correction (Supplementary Materials) | `sensors_rl/tables/plan.py` | `report --only plan` |
 
 ### Each figure of the revised article
 
@@ -449,7 +478,8 @@ the tuned AOMDV series of E1 (`claims/aomdv.py`) and what the second review
 round adds (`claims/review.py`, with the controls in `claims/round2.py`, the
 forms the abstract, the introduction, the discussion and the conclusions give
 in `claims/synthesis.py` and the access-only stack in E4 and E5 in
-`claims/access_robustness.py`). Their labels
+`claims/access_robustness.py`), then the series of fresh seeds of the third
+round (`claims/fresh_seeds.py`). Their labels
 are in French, and their numbers carry a decimal comma; the numbers are those
 of the article. The same step also looks for each written value in the
 article's French text, which this repository does not hold: it says so
@@ -472,7 +502,7 @@ The licenses go by directory:
 
 ## Citation
 
-This release, v2.1.4, is archived at Zenodo. All its versions share the
+This release, v2.1.5, is archived at Zenodo. All its versions share the
 concept DOI [10.5281/zenodo.24147853](https://doi.org/10.5281/zenodo.24147853), which
 leads to the latest one; the Zenodo record of each version gives the DOI of
 that version.

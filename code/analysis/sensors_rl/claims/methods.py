@@ -103,10 +103,16 @@ def claims(C):
     claim('durée simulée de la série de la charge : min., max. (s)', 'La durée simulée croît avec la période, de 145 à 415 s',
           [(min(load), '=', 145, 0), (max(load), '=', 415, 0)])
     rows = plan.collect()
-    for e, n, sims in (('E0', 36, 720), ('E1', 18, 360), ('E2', 77, 1388), ('E3', 48, 960), ('E4', 33, 660), ('E5', 198, 3960)):
-        claim('%s : configurations et simulations (tableau du plan)' % e,
-              '& %d (%s) &' % (n, '{:,}'.format(sims).replace(',', ' ')),
-              [(sum(r['n'] for r in rows[e].values()), '=', n, 0), (sum(r['sims'] for r in rows[e].values()), '=', sims, 0)],
+    # E2 counts its eight development runs, one simulation each, apart from
+    # its configurations of 20 simulations (third round),
+    # and, since that round, the nine sets of the series of fresh seeds
+    for e, n, sims, dev in (('E0', 36, 720, 0), ('E1', 18, 360, 0), ('E2', 78, 1560, 8), ('E3', 48, 960, 0), ('E4', 33, 660, 0),
+                            ('E5', 198, 3960, 0)):
+        runs_dev = (sum(r['dev'] for r in rows[e].values()), sum(r['dev_sims'] for r in rows[e].values()))
+        claim('%s : configurations et simulations%s (tableau du plan)' % (e, ', exécutions de développement et leurs simulations' if dev else ''),
+              '& %d (%s)%s &' % (n, '{:,}'.format(sims).replace(',', ' '), ' + %d exécutions (%d)' % (dev, dev) if dev else ''),
+              [(sum(r['n'] for r in rows[e].values()), '=', n, 0), (sum(r['sims'] for r in rows[e].values()), '=', sims, 0)]
+              + ([(runs_dev[0], '=', dev, 0), (runs_dev[1], '=', dev, 0)] if dev else [(runs_dev == (0, 0), '=', True, 0)]),
               source=table('revision-plan'))
     runs = {(r['fire'], r['split'], r['stack']): 0 for r in comparative.rows()}
     for r in comparative.rows():
@@ -215,6 +221,22 @@ def claims(C):
           'de 0,1',
           [(default('RL_MAC_ALPHA_'), '=', 0.2, 1), (default('RL_ALPHA_'), '=', 0.3, 1), (default('RL_EPSILON_'), '=', 0.1, 1),
            (default('RL_MAC_EPSILON_'), '=', 0.1, 1)])
+    # the learning-only arm of E3 (section 2.7, third round): the initial
+    # values of the tables, the choice of the rule 0.05
+    # and the other actions 0 (routing and access layers), every step of the
+    # power agent 0; the highest success rewards, a frame's 1 (the power
+    # agent's 1.0 on an acknowledgement) and the 2 of class 1 of the access
+    # agent (its weights W)
+    mac = (paths.NS2, 'mac', 'mac-802_15_4EvalVSN.cc')
+    claim('valeurs initiales des tables : choix de la règle (routage, accès), autres actions, pas de puissance ; récompenses de succès les '
+          'plus hautes : trame acquittée (puissance), accès de la classe 1',
+          'Les valeurs initiales, 0 ou 0,05 ( … dépassent les récompenses des échecs, toutes négatives, alors que celles des succès montent '
+          'jusqu\'à +1 ou +2',
+          [(source(r'\? (\d\.\d+) : 0\.0;', paths.NS2, 'aomdv_qpv', 'aomdv_qpv.cc'), '=', 0.05, 2),
+           (source(r'rlmQ_\[c\]\[b\]\[a\] = \(a == 4\) \? (\S+) : 0\.0;', *mac), '=', 0.05, 2),
+           (source(r'q\.assign\(kRlpStepsNb, (\S+)\);', *mac), '=', 0, 0),
+           (source(r'double r = \(ok \? (\S+) : -1\.0\)', *mac), '=', 1, 0),
+           (source(r'static const double W\[3\] = \{(\S+?),', *mac), '=', 2, 0)])
     claim('profils (0,6 ; 0,2 ; 0,2) et (0,2 ; 0,6 ; 0,2), λ et γ normalisés à 1/255 près : écart de coût au plus',
           '\\tilde\\gamma à 1/255 près … ces deux derniers donnent le même coût à 0,002 près',
           [((0.6 - 0.2) / 255, '=', 0.002, 3), ((0.6 - 0.2) / 255 <= 0.002, '=', True, 0)])
@@ -295,14 +317,66 @@ def claims(C):
     hr = cut_cells['hybrid', 'rules'][cell]
     claim('E0 sans les dix graines de l\'essai préliminaire (F1, GOP 9-3, r01 à r10) : conclusion de chaque test des dix familles par GOP, '
           'signe des quatre écarts de la cellule F1 au GOP 9-3 ; écart hybride − règles de cette cellule, Holm sur neuf cellules, non détecté',
-          'Sans elles, les conclusions de E0 à ce GOP, sur les trois feux, ne changent pas. Dans la cellule F1 au GOP 9-3, il reste dix '
+          'Sans elles, les conclusions de E0 à ce GOP, sur les trois feux, ne changent pas. … Dans la cellule F1 au GOP 9-3, il reste dix '
           'graines, et les écarts gardent leur signe. Aucune différence statistiquement significative n\'y a été détectée entre les piles '
-          'hybride et à règles (+1,60 dB [0,38 ; 2,82], p = 0,078',
+          'hybride et à règles (+1,60 dB [0,38 ; 2,82], p = 0,078 après correction sur les neuf cellules',
           [(len(cut_gops) == 10 and len(cut_cells) == 4, '=', True, 0),
            (all(verdict(full_gops[k][s]) == verdict(cut_gops[k][s]) for k in full_gops for s in SPLITS), '=', True, 0),
            (all((full_cells[k][cell].mean > 0) == (cut_cells[k][cell].mean > 0) for k in full_cells), '=', True, 0),
-           (hr.n == 10 and verdict(hr) == 0 and verdict(full_cells['hybrid', 'rules'][cell]) == 1, '=', True, 0)]
+           (hr.n == 10 and verdict(hr) == 0 and verdict(full_cells['hybrid', 'rules'][cell]) == 1, '=', True, 0),
+           (len(cut_cells['hybrid', 'rules']) == 9, '=', True, 0)]
           + gap_checks(hr, '+1,60 dB [0,38 ; 2,82], p = 0,078'))
+    # The 50 seeds left at GOP 9-3 over the three fires without the trial's
+    # (third round): the hybrid stack against the rule
+    # stack, Holm over the three GOPs as in E0, and the access-only stack
+    # against the rule stack, Holm over the three GOPs of its family of E2.
+    hr50 = cut_gops['psnr', 'hybrid', 'rules']['9M3D']
+    ar50 = stats.family({s: stats.paired({k: v for k, v in quality.values(round2_analysis.access_only(s), 'psnr', s).items()
+                                          if not (s == '9M3D' and k in trial)}, quality.values('rules', 'psnr', s))
+                         for s in SPLITS})['9M3D']
+    t_hr, t_ar = '+1,97 dB [1,41 ; 2,54], p < 0,001', '+2,04 dB [1,33 ; 2,74], p < 0,001'
+    claim('GOP 9-3, sans les dix graines de l\'essai, 50 graines sur les trois feux : pile hybride − règles (Holm sur trois GOP, E0), '
+          'pile à accès seul − règles (Holm sur trois GOP, E2)',
+          'Sur les 50 graines qui restent à ce GOP, la pile hybride dépasse la pile à règles (%s). La pile à accès seul la dépasse aussi (%s'
+          % (t_hr, t_ar),
+          gap_checks(hr50, t_hr) + gap_checks(ar50, t_ar) + [(hr50.n, '=', 50, 0), (ar50.n == 50, '=', True, 0)])
+
+    # E4 and E5 reuse the seeds of E0 (section 2.6, third round; the limits,
+    # 4.4): each of their configurations runs the 20 seeds of its fire in E0,
+    # read simulation by simulation in the runs.tsv of
+    # the studies; the only simulations of the plan on other seeds are the
+    # development runs of E2, one simulation each, and its series of fresh
+    # seeds (study 12), none of whose 60 seeds is one of E0's.
+    studies = (paths.STUDY_E0, paths.STUDY_R1, paths.STUDY_R2, paths.STUDY_R3)
+    tsv = {st: data.read_tsv(paths.results(st, 'runs.tsv')) for st in studies}
+    if any(v is None for v in tsv.values()):
+        claim('E4 et E5 : graines de E0', '', [(None, '=', 0, 0)])
+    else:
+        planned = names | set(plan.names(paths.study(paths.STUDY_R3, 'sets.txt')))
+        seed_e0 = {(r['fire'], r['realisation']): r['seed'] for r in tsv[paths.STUDY_E0]}
+        later = [r for st in studies[1:] for r in tsv[st] if r['set'] in planned]
+        e45 = [r for r in later if (plan.experiment(r['set']) or (None,))[0] in ('E4', 'E5')]
+        per_set = {}
+        for r in e45:
+            per_set[r['set']] = per_set.get(r['set'], 0) + 1
+        other = [r for r in later if seed_e0.get((r['fire'], r['realisation'])) != r['seed']]
+        dev = [r['set'] for r in other if re.search(plan.DEV, r['set'])]
+        fresh = [r for r in other if plan.experiment(r['set']) == ('E2', 'fresh')]
+        claim('E4 et E5 : configurations, simulations par configuration, simulations, chacune sur la graine de E0 de son feu et de son '
+              'numéro ; graines de E0 ; sur d\'autres graines, seules les exécutions de développement de E2 (huit, une simulation chacune) '
+              'et sa série à graines nouvelles (180 simulations, aucune sur une graine de E0) ; E4 et E5 sur les graines de E0 (limites)',
+              'Les 231 configurations de E4 et E5 reprennent chacune les 20 graines de leur feu dans E0, soit 4 620 simulations sur les 60 '
+              'graines … Seules les huit exécutions de développement de E2 et sa série à graines nouvelles utilisent d\'autres graines … '
+              'Les séries des sections \\ref{sec:fr-results-gop} et \\ref{sec:fr-results-charge} reprennent en revanche les graines de '
+              'l\'étude principale, et leurs écarts n\'ont pas été mesurés sur d\'autres graines',
+              [(len(per_set), '=', 231, 0), (set(per_set.values()) == {20}, '=', True, 0), (len(e45), '=', 4620, 0),
+               (all(seed_e0.get((r['fire'], r['realisation'])) == r['seed'] for r in e45), '=', True, 0),
+               (len(set(seed_e0.values())), '=', 60, 0), (len(seed_e0) == 60, '=', True, 0),
+               (len(dev) == len(set(dev)) == 8, '=', True, 0),
+               (len(other) == len(dev) + len(fresh) and len(fresh) == 180
+                and not {r['seed'] for r in fresh} & set(seed_e0.values()), '=', True, 0),
+               ({plan.experiment(n)[0] for n in per_set} == {'E4', 'E5'}
+                and {s for n in per_set for s in plan.SECTION[plan.experiment(n)[0]]} == {'gop', 'charge'}, '=', True, 0)])
 
     # The interim analysis of E0: its sets ran with ten seeds per fire (r01 to
     # r10), then were completed to twenty (data/sensors-rl/0-comparative,

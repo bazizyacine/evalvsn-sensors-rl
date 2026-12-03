@@ -162,8 +162,9 @@ maximum number of backoffs NB = 3 + j of a = 3 i + j. The 4 settings were
 chosen before the sets were run, by the decisions the agent takes most often
 in the traced simulations of the first round (`agent-trace.tsv`), the standard
 left out. The learned configurations replaced them in the article, whose plan,
-tables and families leave them out; `report --only round2` prints their
-comparisons apart, and their results are published as run.
+tables and families leave them out; its Supplementary Materials (Section S1)
+give their results, `report --only round2` prints their comparisons apart,
+and their results are published as run.
 
 ## Results
 

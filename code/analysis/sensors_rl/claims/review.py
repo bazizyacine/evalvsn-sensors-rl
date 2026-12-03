@@ -1,5 +1,5 @@
-"""S01 to S14: the numbers the second review round brings into the text,
-recomputed from data/sensors-rl/article:
+"""S01 to S15: the numbers the second and third review rounds bring into the
+text, recomputed from data/sensors-rl/article and the studies' results:
 
   S01  the gap of each comparison with its 95 % interval, the bounds
        uncorrected, and its p, Holm's within the family the text names
@@ -26,6 +26,8 @@ recomputed from data/sensors-rl/article:
        conclusions give (claims/synthesis.py)
   S14  the access-only stack in the series of E4 and E5 (tranche T7;
        claims/access_robustness.py)
+  S15  the series of fresh seeds of the third round (study 12;
+       claims/fresh_seeds.py)
 
 The families table holds no number of its own but the size of each family. A
 gap is checked as the text writes it, '+1,52 dB [1,12 ; 1,92], p < 0,001': its
@@ -38,7 +40,7 @@ from ..analysis import access_robustness as access_analysis
 from ..analysis import round2 as round2_analysis
 from ..tables import plan
 from ..common import data, stats
-from . import access_robustness, methods, round2, synthesis, tables
+from . import access_robustness, fresh_seeds, methods, round2, synthesis, tables
 from .checks import Claims, fr, gap_checks, mean, pv, range_checks, report_unread, table
 
 SPLITS = data.SPLITS
@@ -200,25 +202,26 @@ def main():
     repeated = [n for n in places if n > 1]
     claim('S11', 'tests, comparaisons distinctes (cinq testées à deux, trois ou quatre endroits), les trois de l\'agent de puissance à '
           'différence constante ; Shapiro-Wilk à 0,05 : comparaisons rejetées, comparaisons à tester, rejets attendus',
-          'Les 325 tests couvrent 315 comparaisons distinctes, car cinq d\'entre elles sont testées à deux, trois ou quatre endroits. Les '
-          'trois comparaisons de l\'agent de puissance donnent la même différence pour chaque graine. Pour 60 des 312 autres, le test de '
-          'Shapiro-Wilk … rejette la normalité au seuil de 0,05, contre 15,6 rejets attendus sous normalité',
-          [(len(A['tests']), '=', 325, 0), (len(A['distinct']) + len(A['flat']), '=', 315, 0),
+          'Les 327 tests couvrent 317 comparaisons distinctes, car cinq d\'entre elles sont testées à deux, trois ou quatre endroits. Les '
+          'trois comparaisons de l\'agent de puissance donnent la même différence pour chaque graine. Pour 61 des 314 autres, le test de '
+          'Shapiro-Wilk … rejette la normalité au seuil de 0,05, contre 15,7 rejets attendus sous normalité',
+          [(len(A['tests']), '=', 327, 0), (len(A['distinct']) + len(A['flat']), '=', 317, 0),
            (sum(places) == len(shaped) and len(repeated) == 5 and min(repeated) == 2 and max(repeated) == 4, '=', True, 0),
            (len(A['flat']) == 3 and all(label == 'power' for _, label, _ in A['flat']), '=', True, 0),
-           (len(A['rejected']), '=', 60, 0), (len(A['distinct']), '=', 312, 0), (assumptions.ALPHA, '=', 0.05, 2),
-           (assumptions.ALPHA * len(A['distinct']), '=', 15.6, 1)])
+           (len(A['rejected']), '=', 61, 0), (len(A['distinct']), '=', 314, 0), (assumptions.ALPHA, '=', 0.05, 2),
+           (assumptions.ALPHA * len(A['distinct']), '=', 15.7, 1)])
     claim('S11', 'Wilcoxon, Holm dans les mêmes familles : tests dont la conclusion change ; tests',
-          'change la conclusion de 5 des 325 tests, 262 en familles et 63 uniques',
-          [(len(A['differ']), '=', 5, 0), (len(A['tests']), '=', 325, 0), (A['family_tests'], '=', 262, 0),
-           (len(A['tests']) - A['family_tests'], '=', 63, 0)])
+          'change la conclusion de 5 des 327 tests, 262 en familles et 65 uniques … le test de Wilcoxon change la conclusion de 5 des 327 '
+          'tests (documents supplémentaires',
+          [(len(A['differ']), '=', 5, 0), (len(A['tests']), '=', 327, 0), (A['family_tests'], '=', 262, 0),
+           (len(A['tests']) - A['family_tests'], '=', 65, 0)])
     # the five tests whose conclusion Wilcoxon changes, in the order of the
     # text: a fixed CSMA/CA setting of the access-only stack against the
     # standard's (a single test of 3.3), F1 at GOP 6-6 (Table 12), the agents
     # stack under decaying exploration (3.5), the forest video and the swap (3.8)
     changed = {(b.title, label) for b, label, *_ in A['differ']}
     claim('S11', 'Wilcoxon : les cinq tests dont la conclusion change (méthode)',
-          'L\'un compare un réglage CSMA/CA fixe de la pile à accès seul aux paramètres de la norme … Deux autres sont l\'écart hybride − '
+          'L\'un compare un paramètre CSMA/CA fixe de la pile à accès seul aux paramètres de la norme … Deux autres sont l\'écart hybride − '
           'règles sous F1 au GOP 6-6 … sont la perte M1 avec la vidéo forêt et l\'écart agents − règles quand la caméra et le puits sont '
           'échangés',
           [(changed == {('the single tests of E2: PSNR outside the families, the other measures',
@@ -254,14 +257,15 @@ def main():
           [pv(agents, '= 0,020'), (agents < 0.05, '=', True, 0)])
     fixed = next((e, h) for b, lb, e, pt, h, *_ in A['differ']
                  if lb == 'PSNR, fixed CSMA/CA be4nb5 on the rules stack - rules')
-    claim('S11', 'Wilcoxon, test unique : réglage CSMA/CA fixe be4nb5 de la pile à accès seul − paramètres de la norme (dB), détecté',
+    claim('S11', 'Wilcoxon, test unique : paramètre CSMA/CA fixe be4nb5 de la pile à accès seul − paramètres de la norme (dB), détecté',
           'Le test de Wilcoxon détecte toutefois l\'écart de l\'un d\'eux (+0,50 dB, p = 0,025',
           [(fixed[0].mean, '=', 0.50, 2), pv(fixed[1], '= 0,025'), (fixed[1] < 0.05, '=', True, 0)])
 
-    # S12, section 2 (claims/methods.py); S07 to S10, study 11 (claims/round2.py); S13; S14
+    # S12, section 2 (claims/methods.py); S07 to S10, study 11 (claims/round2.py); S13; S14; S15, study 12
     methods.claims(C)
     round2.claims(C)
     synthesis.claims(C)
     access_robustness.claims(C)
+    fresh_seeds.claims(C)
     rc = C.report()
     return rc | report_unread()

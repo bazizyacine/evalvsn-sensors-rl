@@ -26,7 +26,10 @@ report    the statistics behind the tables and the text, printed; --only one
           overhead, plan, round2 (the controls of study 11), assumptions
           (the assumptions of the tests),
           access-robustness (the access-only stack in the series of E4 and
-          E5, tranche T7 of study 11)
+          E5, tranche T7 of study 11), fresh (the fresh-seed series of the
+          third round, study 12, from its results/runs.tsv), identical (the
+          simulations of E5's fire variants identical to the reference
+          scenario's, seed by seed, from the runs.tsv of studies 09 to 11)
 all       data (skipped once the raw sets are purged), tables, figures,
           abstract, claims, in that order
 
@@ -39,7 +42,7 @@ STEPS = ('data', 'tables', 'figures', 'abstract', 'claims', 'report', 'all')
 DATA = ('comparative', 'revision', 'round2', 'frames', 'frames-access', 'oracle', 'agent-trace', 'break-agent', 'break-cases', 'methods',
         'codec', 'overhead')
 REPORTS = ('comparative', 'quality', 'controls', 'ablation', 'coding', 'robustness', 'overhead', 'plan', 'round2',
-           'assumptions', 'access-robustness')
+           'assumptions', 'access-robustness', 'fresh', 'identical')
 
 
 def missing_sets():
@@ -125,8 +128,8 @@ def claims():
 
 
 def report(only, metric):
-    from .analysis import (ablation, access_robustness, assumptions, coding, comparative, controls, overhead, quality,
-                           robustness, round2)
+    from .analysis import (ablation, access_robustness, assumptions, coding, comparative, controls, fresh_seeds, identical,
+                           overhead, quality, robustness, round2)
     from .tables import plan
     for name in ([only] if only else REPORTS):
         print('\n=== %s' % name)
@@ -137,7 +140,7 @@ def report(only, metric):
         else:
             {'quality': quality, 'controls': controls, 'ablation': ablation, 'coding': coding,
              'robustness': robustness, 'overhead': overhead, 'round2': round2, 'assumptions': assumptions,
-             'access-robustness': access_robustness}[name].report()
+             'access-robustness': access_robustness, 'fresh': fresh_seeds, 'identical': identical}[name].report()
 
 
 def main(argv=None):
