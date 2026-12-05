@@ -152,7 +152,7 @@ def comp_figure(c, metric, ylabel, name, floor=False, ylim=None, yticks=None):
     the stacks in the free cell beside it, centred on (c)'s plot; each panel
     has its y-axis title and its ticks, on the scale the three share."""
     L = T[sty.LANG]
-    fig = plt.figure(figsize=(PRINT[name], 4.45))
+    fig = plt.figure(figsize=(PRINT[name], 4.03))
     gs = fig.add_gridspec(2, 2)
     first = fig.add_subplot(gs[0, 0])
     axes = [first, fig.add_subplot(gs[0, 1], sharey=first), fig.add_subplot(gs[1, 0], sharey=first)]

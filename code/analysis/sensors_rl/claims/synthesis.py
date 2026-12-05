@@ -429,17 +429,23 @@ def claims(C):
             return access_series.mean(st, level[key])
         return robustness.mean_of(robustness.arm(st, level[key].variant), 'psnr', level[key].period)
     cross = ('rules', 'access', 'agents', 'hybrid')
+    j8 = level['scenario', 'j8']
+    j8_f2 = robustness.mean_of(robustness.arm('rules', j8.variant), 'psnr', j8.period, fire='F2')
     q01 = {st: (access_series.mean('access', access_series.SERIES['coding'][0]) if st == 'access'
                 else coding.mean(st + '-q01', '9M3D', 'p9', 'psnr')) for st in cross}
     claim('PSNR moyen au GOP 9-3 : les quatre piles inter-couches au-dessus de 28 dB à 12, 18 et 30 s, sous la vidéo fumée et au '
-          'coefficient 0,1 ; sur la grille de 30 m, toutes sauf la pile à agents ; AOMDV à 18 et 30 s ; aucune pile sous la vidéo forêt '
+          'coefficient 0,1 ; sur la grille de 30 m, toutes sauf la pile à agents, et la pile à règles sous F2 (dB) ; AOMDV à 18 et 30 s ; aucune pile sous la vidéo forêt '
           '(documents supplémentaires, S6)',
-          'À ce GOP, les quatre piles inter-couches le dépassent à 12, 18 et 30 s, avec la vidéo fumée et au coefficient de 0,1. Sur '
-          'la grille de 30 m, toutes le dépassent sauf la pile à agents. AOMDV le dépasse à 18 et 30 s, mais aucune pile avec la vidéo forêt',
+          'Les paragraphes suivants comparent à ce seuil le PSNR moyen sur les 60 graines … À ce coefficient, les quatre piles '
+          'inter-couches dépassent le seuil de 28 dB … Les quatre piles inter-couches dépassent ce seuil à 12, 18 et 30 s, et AOMDV à '
+          '18 et 30 s … Avec la vidéo fumée, les quatre piles inter-couches dépassent ce seuil. Sur la grille de 30 m, toutes le '
+          'dépassent sauf la pile à agents ; sous F2, la pile à règles y reste en dessous, à 27,74 dB. Aucune pile ne le dépasse avec '
+          'la vidéo forêt',
           [([p for p in robustness.PERIODS if all(at(st, ('load', p)) > 28 for st in cross)] == ['p12', 'p18', 'p30'], '=', True, 0),
            ([p for p in robustness.PERIODS if at('pq', ('load', p)) > 28] == ['p18', 'p30'], '=', True, 0),
            (all(at(st, ('scenario', 'smoke')) > 28 for st in cross) and all(v > 28 for v in q01.values()), '=', True, 0),
            ([st for st in cross if at(st, ('scenario', 'j8')) <= 28] == ['agents'], '=', True, 0),
+           (j8_f2, '=', 27.74, 2), (j8_f2 < 28, '=', True, 0),
            (all(at(st, ('scenario', 'forest')) < 28 for st in cross + ('pq',)), '=', True, 0)])
     gain = robustness.fire_family('gain', 'psnr')
     again = access_series.families()['fire', 'access - rules']

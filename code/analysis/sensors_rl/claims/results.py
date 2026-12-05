@@ -124,7 +124,7 @@ def main():
     claim('P05', 'pile hybride moins règles, trois GOP, 60 graines', text, gap_checks(e, text) + [(e.n, '=', 60, 0)])
     hr = comparative.paired_gops(cells, 'hybrid', 'rules')
     claim('P05', 'pile hybride moins règles, GOP 3-9, 6-6 et 9-3, Holm sur trois GOP ; cellules',
-          'détaillent les neuf cellules … Sur les 60 graines, l\'avance de la pile hybride sur la pile à règles est significative aux GOP 3-9, 6-6 et 9-3. Elle y '
+          'détaillent les neuf cellules … Sur les 60 graines, l\'avance de la pile hybride sur la pile à règles est statistiquement significative aux GOP 3-9, 6-6 et 9-3. Elle y '
           'est de +1,08 [0,34 ; 1,81] (p = 0,005), +1,47 [0,92 ; 2,02] et +2,02 dB [1,50 ; 2,53] (p < 0,001 pour ces deux',
           gap_checks(hr['3M9D'], '+1,08 [0,34 ; 1,81], p = 0,005') + gap_checks(hr['6M6D'], '+1,47 [0,92 ; 2,02], p < 0,001')
           + gap_checks(hr['9M3D'], '+2,02 dB [1,50 ; 2,53], p < 0,001')
@@ -415,6 +415,9 @@ def main():
     else:
         f8 = {r['arm']: r for r in FRAMES if r['period'] == 'p9' and r['fire'] == 'F1' and r['realisation'] == 'r01' and r['image'] == '8'}
         g = lambda arm, c: float(f8[arm][c]) if arm in f8 else None
+        # every packet of an image lost: the decoder keeps the last image it decoded
+        lost = lambda arm, i: any(r['arm'] == arm and r['period'] == 'p9' and r['fire'] == 'F1' and r['realisation'] == 'r01'
+                                  and r['image'] == str(i) and float(r['loss']) == 100 for r in FRAMES)
         # the M1 loss and the PSNR the figure illustrates, and why AOMDV's
         # image is an earlier one: none of the packets of image 8 arrived
         access = round2.access_only('9M3D')
@@ -422,12 +425,13 @@ def main():
               'accès seul et hybride, aucune perte de M1 ; perte de M1 (%) et PSNR de la pile à agents ; AOMDV, tous les paquets perdus',
               'Sur une même image (documents supplémentaires, figure S6), les piles à règles, à accès seul et hybride perdent 40, 39 et 36 % de ses paquets, mais aucun du niveau M1 '
               '(33,2, 32,9 et 32,5 dB). La pile à agents perd 19 % de ce niveau (22,8 dB … '
-              'Avec AOMDV, aucun paquet de cette image n\'arrive au puits',
+              'Avec AOMDV, aucun paquet des images 5 à 8 n\'arrive au puits, et le décodeur affiche encore l\'image 4, la dernière décodée',
               [(g('rules', 'loss'), '=', 40, 0), (g(access, 'loss'), '=', 39, 0), (g('hybrid', 'loss'), '=', 36, 0),
                (g('rules', 'psnr'), '=', 33.2, 1), (g(access, 'psnr'), '=', 32.9, 1), (g('hybrid', 'psnr'), '=', 32.5, 1),
                (g('rules', 'l1loss') == 0 and g(access, 'l1loss') == 0 and g('hybrid', 'l1loss') == 0, '=', True, 0),
                (g('agents', 'l1loss'), '=', 19, 0),
-               (g('agents', 'psnr'), '=', 22.8, 1), (g('pq', 'loss') == 100, '=', True, 0)])
+               (g('agents', 'psnr'), '=', 22.8, 1), (g('pq', 'loss') == 100, '=', True, 0),
+               ([i for i in range(1, 9) if lost('pq', i)] == [5, 6, 7, 8], '=', True, 0)])
         # the caption: each decoded panel's PSNR and M1 loss
         caption = [('AOMDV', 'pq', '17,3', 100), ('pile à règles', 'rules', '33,2', 0), ('pile à accès seul', access, '32,9', 0),
                    ('pile à agents', 'agents', '22,8', 19), ('pile hybride', 'hybrid', '32,5', 0)]
@@ -441,7 +445,7 @@ def main():
     dl = quality.gops('hybrid', 'rules', 'delay_mean')
     text = '−43,5 et −65,6 ms, intervalles de −74,7 à −31,8 ms, p < 0,001'
     claim('P21', 'délai moyen, hybride moins règles, Holm sur trois GOP : GOP 6-6 et 9-3 (ms), Holm max., bornes min. et max.',
-          'Son écart avec la pile à règles est significatif aux GOP 6-6 et 9-3 (' + text,
+          'Son écart avec la pile à règles est statistiquement significatif aux GOP 6-6 et 9-3 (' + text,
           range_checks([dl['6M6D'], dl['9M3D']], text, ordered=True))
     text = '−7,3 ms [−17,8 ; 3,2], p = 0,17'
     claim('P21', 'délai moyen, hybride moins règles, GOP 3-9, Holm sur trois GOP', text, gap_checks(dl['3M9D'], text))

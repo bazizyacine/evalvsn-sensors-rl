@@ -173,7 +173,7 @@ def claims(C):
           gap_checks(ar['6M6D'], '+1,70 dB [1,24 ; 2,16], p < 0,001') + gap_checks(ar['9M3D'], '+2,00 dB [1,38 ; 2,62], p < 0,001'))
     claim('S09', 'PSNR, pile à accès seul − pile à règles : au-dessus avec Holm < 0,05 à chacun des trois GOP',
           'Elle dépasse la pile à règles à chacun des trois GOP … '
-          'La pile à accès seul, retenue à la sous-section \\ref{sec:fr-results-ablation}, dépasse la pile à règles aux trois GOP',
+          'La pile à accès seul, retenue à la section \\ref{sec:fr-results-ablation}, dépasse la pile à règles aux trois GOP',
           [(len(es) == 3 and all(e.mean > 0 and e.holm < 0.05 for e in es), '=', True, 0)])
     es = list(ha.values())
     text = '−0,23 à +0,02 dB, intervalles de −0,66 à +0,69 dB, p ≥ 0,84'

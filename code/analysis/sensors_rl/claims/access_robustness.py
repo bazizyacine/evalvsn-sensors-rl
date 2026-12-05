@@ -77,10 +77,12 @@ def claims(C):
     claim('S14', 'PSNR, piles hybride et à accès seul − pile à règles : avances significatives à 9 et 12 s seules, inversées à 7 s, et sous '
           'quatre variantes du scénario, toutes sauf la grille de 30 m (introduction, conclusions ; la pile hybride à 18 et 30 s et sur '
           'la grille de 30 m : résultats, 3.8, et limites)',
-          'parmi cinq périodes d\'alarme, les avances des piles à accès seul et hybride ne sont significatives qu\'à 9 et 12 s. Elles '
+          'parmi cinq périodes d\'alarme, les avances des piles à accès seul et hybride sur la pile à règles ne sont statistiquement '
+          'significatives qu\'à 9 et 12 s. Elles '
           's\'inversent à 7 s … À 9 s, elles restent statistiquement significatives sous quatre des cinq variantes du scénario. À 18 et 30 s et sous la '
           'cinquième, une grille de 30 m, aucune différence statistiquement significative n\'a été détectée entre la pile à accès seul et '
-          'la pile à règles … les avances des piles à accès seul et hybride sur la pile à règles ne sont significatives qu\'à 9 et 12 s. '
+          'la pile à règles … les avances des piles à accès seul et hybride sur la pile à règles ne sont statistiquement significatives '
+          'qu\'à 9 et 12 s. '
           'Elles s\'inversent à 7 s … À 18 et 30 s, où la pile à règles ne perd plus que 1,5 et 0,5 % des paquets, aucune différence '
           'statistiquement significative n\'a été détectée entre les deux piles … Sur la grille de 30 m, aucun gain statistiquement '
           'significatif des piles à accès seul et hybride sur la pile à règles n\'a été détecté',

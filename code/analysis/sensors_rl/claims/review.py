@@ -98,7 +98,7 @@ def main():
             ('split', 'GOP', 0.98, 0.51, 2, 'mais pas pour le GOP (W = 0,98, p = 0,51)')):
         claim('S02', 'Mauchly, %s : W ; p' % name, text, [(sph[s]['W'], '=', w, 2), pv(sph[s]['p'], '= ' + fr(pw, nd))])
     claim('S02', 'GOP ; pile : η² partiel et son intervalle à 95 % ; p corrigés (Greenhouse-Geisser)',
-          'trouve un effet significatif du GOP (\\eta^2_p = 0,92 [0,90 ; 0,94]) et de la pile (\\eta^2_p = 0,48 [0,34 ; 0,57], p < 0,001 pour '
+          'trouve un effet statistiquement significatif du GOP (\\eta^2_p = 0,92 [0,90 ; 0,94]) et de la pile (\\eta^2_p = 0,48 [0,34 ; 0,57], p < 0,001 pour '
           'les deux',
           gap_checks(eta['split'], '0,92 [0,90 ; 0,94]') + gap_checks(eta['stack'], '0,48 [0,34 ; 0,57]')
           + [pv(terms['stack'][7], '< 0,001'), pv(terms['split'][7], '< 0,001')])
@@ -204,11 +204,12 @@ def main():
     claim('S11', 'tests, comparaisons distinctes (cinq testées à deux, trois ou quatre endroits), les trois de l\'agent de puissance à '
           'différence constante ; Shapiro-Wilk à 0,05 : comparaisons rejetées, comparaisons à tester, rejets attendus',
           'Les 327 tests couvrent 317 comparaisons distinctes, car cinq d\'entre elles sont testées à deux, trois ou quatre endroits. Les '
-          'trois comparaisons de l\'agent de puissance donnent la même différence pour chaque graine. Pour 61 des 314 autres, le test de '
+          'trois comparaisons de l\'agent de puissance donnent une différence nulle pour chaque graine. Pour 61 des 314 autres, le test de '
           'Shapiro-Wilk … rejette la normalité au seuil de 0,05, contre 15,7 rejets attendus sous normalité',
           [(len(A['tests']), '=', 327, 0), (len(A['distinct']) + len(A['flat']), '=', 317, 0),
            (sum(places) == len(shaped) and len(repeated) == 5 and min(repeated) == 2 and max(repeated) == 4, '=', True, 0),
-           (len(A['flat']) == 3 and all(label == 'power' for _, label, _ in A['flat']), '=', True, 0),
+           (len(A['flat']) == 3 and all(label == 'power' and max(abs(v) for v in e.values) == 0 for _, label, e in A['flat']),
+            '=', True, 0),
            (len(A['rejected']), '=', 61, 0), (len(A['distinct']), '=', 314, 0), (assumptions.ALPHA, '=', 0.05, 2),
            (assumptions.ALPHA * len(A['distinct']), '=', 15.7, 1)])
     claim('S11', 'Wilcoxon, Holm dans les mêmes familles : tests dont la conclusion change ; tests',
@@ -223,7 +224,8 @@ def main():
     changed = {(b.title, label) for b, label, *_ in A['differ']}
     claim('S11', 'Wilcoxon : les cinq tests dont la conclusion change (documents supplémentaires, S3)',
           'L\'un compare un paramètre CSMA/CA fixe de la pile à accès seul aux paramètres de la norme … Deux autres sont l\'écart hybride − '
-          'règles sous F1 au GOP 6-6 … sont la perte M1 avec la vidéo forêt et l\'écart agents − règles quand la caméra et le puits sont '
+          'règles sous F1 au GOP 6-6 … Ce sont l\'écart hybride − règles de la perte M1 avec la vidéo forêt et l\'écart agents − règles quand la caméra et le '
+          'puits sont '
           'échangés',
           [(changed == {('the single tests of E2: PSNR outside the families, the other measures',
                          'PSNR, fixed CSMA/CA be4nb5 on the rules stack - rules'),
