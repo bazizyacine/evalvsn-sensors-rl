@@ -2,7 +2,7 @@
 
 Supporting material for the article *Reinforcement Learning for Channel Access in a Cross-Layer Stack for Forest Fire Video Surveillance over Wireless Sensor Networks* (M. Y. Baziz, L. Sekhri
 and B. Kechar), in the third round of review at *Sensors* (MDPI). This
-release, v2.1.5, is the version of the manuscript revised for that round:
+release, v2.1.6, is the version of the manuscript revised for that round:
 the code that ran the simulations, the results of every simulation and the
 commands that reproduce them.
 
@@ -14,7 +14,7 @@ commands that reproduce them.
 | `code/metrics/` | the measurement scripts: the measurements of each simulation, the connectivity oracle, the routing counters (`routing_events.py`) and one row per simulation (`compile_runs.py`) |
 | `code/analysis/` | `sensors_rl`, the article's package, one entry point (`python3 -m sensors_rl`, run from `code/analysis/`): the compilation of the simulations and of the codec (`compile/`), the paired tests with Holm correction, the analyses of variance and the checks of their assumptions (`analysis/`), the tables (`tables/`), the figures (`figures/`) and the check of every number of the text (`claims/`) |
 | `data/sensors-rl/` | the four studies, each with its `sets.txt`, a `README.md` and `results/`, whose `runs.tsv` holds one row per simulation: `0-comparative/` (the 36 sets of the main study, experiment E0), `1-round1/` (the 261 sets of the other experiments, run for the first review round), `2-round2/` (the 143 sets of the second round: its controls, the learned configurations of the channel access, whose frozen policies are in `policies/`, and the access-only stack in E4 and E5) and `3-round3/` (the 9 sets of the third round: the series of fresh seeds of E2, the rule, access-only and hybrid stacks on 60 seeds no other simulation uses); and `article/`, the measurements behind every number of the article: `comparative.tsv`, `revision.tsv` and `round2.tsv`, one row per simulation, and the files listed below |
-| `article/figures-src/icons/` | the Twemoji pictograms of Figure 2 (Twitter, Inc and other contributors, CC BY 4.0, license beside them); the package writes the article's tables and figures under `article/tables/` and `article/figures/` |
+| `article/figures-src/icons/` | the Twemoji pictograms of Figure 1 (Twitter, Inc and other contributors, CC BY 4.0, license beside them); the package writes the article's tables and figures under `article/tables/` and `article/figures/` |
 | `LICENSE`, `LICENSE-data`, `code/ns2/LICENSE-GPL-2.0` | the licenses: GPL-3.0 for the EvalVSN tool and the scripts, GPL-2.0 or later for the files of the ns-2 modules written by the authors, CC BY 4.0 for the data (see License) |
 | `CITATION.cff`, `.zenodo.json` | the reference of this release, and its record at Zenodo |
 
@@ -130,23 +130,19 @@ and Pillow 12.3.
 
 As Tables 1 and 2 of the article write it.
 
-Table 1. Simulation parameters and factors of the main study E0.
+Table 1. Simulation parameters of the main study E0.
 
-| Category | Parameter | Value |
-|---|---|---|
-| Common configuration | Simulator | ns-2.35, IEEE 802.15.4 at 2.4 GHz, 250 kbit/s |
-|  | Topology | 10 × 10 grid of nodes spaced 40 m apart, camera and sink at opposite corners |
-|  | Radio | AT86RF231, transmission at +3 dBm, sensitivity of -101 dBm |
-|  | Clear channel assessment (CCA) | threshold of -91 dBm |
-|  | Propagation | log-distance with exponent 3.2, range of 48.6 m |
-|  | Interface queue | 16 packets |
-|  | Traffic | one reading of 32 bytes every 60 s throughout the mission; from detection at 60 s onward, one image every 9 s, in packets sent 15 ms apart |
-|  | Simulated duration | 168 or 169 s depending on the Group of Pictures (GOP) structure |
-|  | Agents | learning rate of 0.3 (routing) and 0.2 (access), exploration rate of 0.1 |
-| Studied factors | Stack | Ad hoc On-demand Multipath Distance Vector (AOMDV), rules, agents, hybrid |
-|  | Fire | F1, F2, F3 (Table 3) |
-|  | GOP structure | 3-9, 6-6, 9-3 (Table 2) |
-| Repetitions | Simulations | 20 per stack, fire and GOP, 720 in all |
+| Parameter | Value |
+|---|---|
+| Simulator | ns-2.35, IEEE 802.15.4 at 2.4 GHz, 250 kbit/s |
+| Topology | 10 × 10 grid of nodes spaced 40 m apart, camera and sink at opposite corners |
+| Radio | AT86RF231, transmission at +3 dBm, sensitivity of -101 dBm |
+| Clear channel assessment (CCA) | threshold of -91 dBm |
+| Propagation | log-distance with exponent 3.2, range of 48.6 m |
+| Interface queue | 16 packets |
+| Traffic | one reading of 32 bytes every 60 s throughout the mission; from detection at 60 s onward, one image every 9 s, in packets sent 15 ms apart |
+| Simulated duration | 168 or 169 s depending on the Group of Pictures (GOP) structure |
+| Agents | learning rate of 0.3 (routing) and 0.2 (access), exploration rate of 0.1 |
 
 Table 2. Parameters of the EvalVSN tool.
 
@@ -233,7 +229,7 @@ A writer named `data --only NAME` is the command
 | `data/sensors-rl/article/comparative.tsv` | one row per simulation of E0 (see above) | `data --only comparative` |
 | `data/sensors-rl/article/fire-map-F1.tsv` to `fire-map-F3.tsv` | the state of each node at the instant the scenario figure draws, per fire | `data --only comparative` |
 | `data/sensors-rl/article/galerie/` | the frames of the gallery figure, decoded at the sink, and their `README.md` | `code/evalvsn/bin/evalvsn -decode` |
-| `data/sensors-rl/article/revision.tsv` | one row per simulation of the main study and of the first round that the article reads: PSNR, SSIM, loss, M1 loss, usable images (PSNR ≥ 28 dB, and 25 and 31 dB), mean and 95th-percentile delay, late packets, neighbor-death declarations and the false ones, control messages; frozen as the first round deposited it | `data --only revision` |
+| `data/sensors-rl/article/revision.tsv` | one row per simulation of the main study and of the first round that the article reads: PSNR, SSIM, loss, M1 loss, number of images that meet a PSNR threshold (28 dB, and 25 and 31 dB), mean and 95th-percentile delay, late packets, neighbor-death declarations and the false ones, control messages; frozen as the first round deposited it | `data --only revision` |
 | `data/sensors-rl/article/round2.tsv` | the same columns, one row per simulation of the second round (the controls, the learned configurations and their development runs, the fixed settings, the access-only stack in E4 and E5) | `data --only round2` |
 | `data/sensors-rl/article/agent-trace.tsv` | the agents' decisions every 20 s in the 120 simulations of the agents' traces: deciding nodes, decisions, median per node, share away from the initial choice, decisions per action | `data --only agent-trace` |
 | `data/sensors-rl/article/break-agent.tsv` | per simulation at GOP 9-3: the failure counts the link-break agent chose, the declarations per 18 s of the alarm, the PSNR of each image | `data --only break-agent` |
@@ -435,7 +431,7 @@ sums:
 
 | Table | Generated by | Statistics printed by (`python3 -m sensors_rl`) |
 |---|---|---|
-| 1, Simulation parameters and factors of the main study E0 | written in the article | |
+| 1, Simulation parameters of the main study E0 | written in the article | |
 | 2, Parameters of the EvalVSN tool | written in the article | |
 | 3, Three fires; camera at (0, 0) m, sink at (360, 360) m | written in the article | |
 | 4, Agents and the rules they replace | written in the article | |
@@ -444,31 +440,31 @@ sums:
 | 7, PSNR at the sink, mean ± half-width of the 95% confidence interval | `sensors_rl/tables/comparative.py` | `report --only comparative` |
 | 8, Ablations at GOP 9-3, means over 60 seeds: agent minus its rule, 95% confidence interval in brackets; link-break detection in the hybrid stack: agents stack minus hybrid stack, p of its E0 family | `sensors_rl/tables/ablation.py` | `report --only ablation` |
 | 9, Agent decisions at GOP 9-3, means per simulation | `sensors_rl/tables/controls.py` |  |
-| 10, Controls at GOP 9-3, means over 60 seeds; learned, then frozen: mean of the four configurations (240 simulations) | `sensors_rl/tables/controls.py` | `report --only controls` |
-| 11, PSNR differences by cell, 95% confidence interval in brackets, corrected p for E0; the access-only stack is tested by GOP | `sensors_rl/tables/comparative.py` | `report --only comparative` |
-| 12, Image quality and packet delay, means over 60 seeds | `sensors_rl/tables/quality.py` | `report --only quality` |
-| 13, Repeated-measures analysis of the PSNR, 540 simulations over 60 seeds, 95% confidence interval in brackets; dash: between-seed term, not corrected | `sensors_rl/tables/comparative.py` | `report --only comparative` |
-| 14, GOP at T = 9 s and at equal rate, means over 60 seeds; T: alarm period | `sensors_rl/tables/coding.py` | `claims`, rows P26, the tests at equal rate |
-| 15, Quality coefficient at GOP 9-3, means over 60 seeds | `sensors_rl/tables/coding.py` | `report --only coding`, the tests of the coefficient 0.1 |
-| 16, Alarm period T at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
-| 17, Fire parameters at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
-| 18, Scenario variants at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets; reference: fire video, 40 m grid | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
-| 19, Costs of the stacks at GOP 9-3, means over 60 seeds | `sensors_rl/tables/overhead.py` | `report --only overhead` |
+| 10, PSNR differences by cell, 95% confidence interval in brackets, corrected p for E0; the access-only stack is tested by GOP | `sensors_rl/tables/comparative.py` | `report --only comparative` |
+| 11, Image quality and packet delay, means over 60 seeds | `sensors_rl/tables/quality.py` | `report --only quality` |
+| 12, Repeated-measures analysis of the PSNR, 540 simulations over 60 seeds, 95% confidence interval in brackets; dash: between-seed term, not corrected | `sensors_rl/tables/comparative.py` | `report --only comparative` |
+| 13, Costs of the stacks at GOP 9-3, means over 60 seeds | `sensors_rl/tables/overhead.py` | `report --only overhead` |
 | S1, Families of the Holm correction (Supplementary Materials) | `sensors_rl/tables/plan.py` | `report --only plan` |
+| S2, Controls at GOP 9-3, means over 60 seeds; learned, then frozen: mean of the four configurations (240 simulations) (Supplementary Materials) | `sensors_rl/tables/controls.py` | `report --only controls` |
+| S3, GOP at T = 9 s and at equal rate, means over 60 seeds; T: alarm period (Supplementary Materials) | `sensors_rl/tables/coding.py` | `claims`, rows P26, the tests at equal rate |
+| S4, Quality coefficient at GOP 9-3, means over 60 seeds (Supplementary Materials) | `sensors_rl/tables/coding.py` | `report --only coding`, the tests of the coefficient 0.1 |
+| S5, Alarm period T at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets (Supplementary Materials) | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
+| S6, Fire parameters at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets (Supplementary Materials) | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
+| S7, Scenario variants at GOP 9-3, means over 60 seeds, 95% confidence interval in brackets; reference: fire video, 40 m grid (Supplementary Materials) | `sensors_rl/tables/robustness.py` | `report --only robustness`, `report --only access-robustness` |
 
 ### Each figure of the revised article
 
 | Figure | Drawn by |
 |---|---|
-| 1, Video surveillance of a forest fire by a wireless sensor network | a drawing (TikZ or UML), not part of this release |
-| 2, The three fires 150 s after ignition, that is, 90 s after detection, in the first simulation with the rule stack | `sensors_rl/figures/methods.py` |
-| 3, Admission region of the early discard versus the congestion index IC and the normalized rank, for the rule's threshold IC_0 and the agent's other finite thresholds | `sensors_rl/figures/methods.py` |
-| 4, AOMDV Quality Prioritized Video (AOMDV_QPV) cross-layer stack | a drawing (TikZ or UML), not part of this release |
-| 5, Unified Modeling Language (UML) class diagram of the agents | a drawing (TikZ or UML), not part of this release |
-| 6, Learning trajectories of the agents at GOP 9-3 | `sensors_rl/figures/results.py` |
-| 7, PSNR at the sink for the four stacks of E0 and the access-only stack (E2), by GOP and fire | `sensors_rl/figures/results.py` |
-| 8, Loss of the M1 level for the four stacks of E0 and the access-only stack (E2), by GOP and fire | `sensors_rl/figures/results.py` |
-| 9, Image 8 of the first simulation under F1 at GOP 9-3, with the PSNR of the image decoded at the sink and the loss of its M1 level | `sensors_rl/figures/results.py` |
+| 1, The three fires 150 s after ignition, that is, 90 s after detection, in the first simulation with the rule stack | `sensors_rl/figures/methods.py` |
+| 2, Cross-layer stack derived from Ad hoc On-demand Multipath Distance Vector (AOMDV) routing, named AOMDV Quality Prioritized Video (AOMDV_QPV) | a drawing (TikZ or UML), not part of this release |
+| 3, Learning trajectories of the agents at GOP 9-3 | `sensors_rl/figures/results.py` |
+| S1, Admission region of the early discard versus the congestion index IC and the normalized rank, for the rule's threshold IC_0 and the other finite thresholds of the early-discard agent (Supplementary Materials) | `sensors_rl/figures/methods.py` |
+| S2, Video surveillance of a forest fire by a wireless sensor network (Supplementary Materials) | a drawing (TikZ or UML), not part of this release |
+| S3, Unified Modeling Language (UML) class diagram of the agents (Supplementary Materials) | a drawing (TikZ or UML), not part of this release |
+| S4, PSNR at the sink for the four stacks of E0 and the access-only stack (E2), by GOP and fire (Supplementary Materials) | `sensors_rl/figures/results.py` |
+| S5, Loss of the M1 level for the four stacks of E0 and the access-only stack (E2), by GOP and fire (Supplementary Materials) | `sensors_rl/figures/results.py` |
+| S6, Image 8 of the first simulation under F1 at GOP 9-3, with the PSNR of the image decoded at the sink and the loss of its M1 level (Supplementary Materials) | `sensors_rl/figures/results.py` |
 
 `python3 -m sensors_rl claims` recomputes every other number the text
 quotes, from `data/sensors-rl/`, and prints for each the value the
@@ -502,7 +498,7 @@ The licenses go by directory:
 
 ## Citation
 
-This release, v2.1.5, is archived at Zenodo. All its versions share the
+This release, v2.1.6, is archived at Zenodo. All its versions share the
 concept DOI [10.5281/zenodo.24147853](https://doi.org/10.5281/zenodo.24147853), which
 leads to the latest one; the Zenodo record of each version gives the DOI of
 that version.

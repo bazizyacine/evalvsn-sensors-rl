@@ -64,7 +64,7 @@ def main():
     claim('A01', 'même écart par GOP : aucun GOP après Holm ; écarts min. et max. (dB) ; Holm min. ; bornes min. et max.', text,
           range_checks(g2, text) + [(all(e.holm >= 0.05 for e in g2), '=', True, 0)])
     rp = paired(pooled('rules'), pooled('pq'))
-    claim('A01', 'pile à règles − AOMDV, 60 graines (dB) ; p : conclusions, résultats',
+    claim('A01', 'pile à règles − AOMDV, 60 graines (dB) ; p (résultats)',
           'La pile à règles dépasse AOMDV en moyenne sur les 60 graines (+6,2 dB [5,8 ; 6,7], p < 0,001 … '
           '+6,2 dB [5,8 ; 6,7], p < 0,001',
           pair_checks(rp, 6.2, 5.8, 6.7, 1) + [pv(rp['p'], '< 0,001'), (rp['n'], '=', 60, 0)])
@@ -85,8 +85,7 @@ def main():
     # A05, the gap that remains (rules - pq-tuned)
     rt = paired(pooled('rules'), pooled('pq-tuned'))
     claim('A05', 'pile à règles − AOMDV aux temporisations inter-couches, 60 graines (dB) ; p',
-          'La pile à règles dépasse encore AOMDV aux temporisations inter-couches (+4,13 dB [3,83 ; 4,42], p < 0,001 … '
-          'AOMDV aux temporisations inter-couches ([3,83 ; 4,42], p < 0,001',
+          'La pile à règles dépasse encore AOMDV aux temporisations inter-couches (+4,13 dB [3,83 ; 4,42], p < 0,001',
           pair_checks(rt, 4.13, 3.83, 4.42) + [pv(rt['p'], '< 0,001')])
     gr = per_gop('rules', 'pq-tuned')
     claim('A05', 'même écart par GOP : 3-9, le plus faible, et 9-3, le plus fort (dB) ; Holm max. ; bornes min. et max.',

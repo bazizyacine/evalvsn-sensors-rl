@@ -117,8 +117,9 @@ def claims(C):
     runs = {(r['fire'], r['split'], r['stack']): 0 for r in comparative.rows()}
     for r in comparative.rows():
         runs[r['fire'], r['split'], r['stack']] += 1
-    claim('E0 : simulations par pile, feu et GOP, en tout ; graines', '20 par pile, feu et GOP, 720 en tout … Il y a vingt graines par '
-          'feu, 60 en tout',
+    claim('E0 : simulations par pile, feu et GOP (cellule), en tout ; graines',
+          'Il y a vingt graines par feu, 60 en tout … Sur les 720 simulations, chacune des 60 graines donne un seul calendrier de pannes … '
+          'une valeur est la moyenne des vingt simulations d\'une pile dans une cellule',
           [(set(runs.values()) == {20}, '=', True, 0), (sum(runs.values()), '=', 720, 0), (data.SEEDS, '=', 60, 0),
            (len(runs) == 36, '=', True, 0)])
     claim('simulations tracées des piles hybride et à agents au GOP 9-3', 'Les 120 simulations de E0 des piles hybride et à agents',
@@ -164,8 +165,9 @@ def claims(C):
               [(x_['wind'], '=', wind, 2), (x_['v'], '=', v, 2), (ratio, '=', lb, 2), (x_['x'], '=', x, 0), (x_['y'], '=', y, 0),
                (x_['dir'], '=', direction, 0)])
     claim('F2 et F3 : le vent ouvert (km/h, m/s), sa moitié à hauteur de flamme et le dixième en tête',
-          'vent ouvert de 8,3 m/s (30 km/h), règle des 10 % … vent ouvert de 11,1 m/s (40 km/h), règle des 10 % … '
-          'le vent à hauteur de flamme est la moitié du vent ouvert',
+          'F2 & forêt, vent ouvert de 8,3 m/s (30 km/h) \\cite{cruz2019_ten_percent_wind_rule} … F3 & forêt, vent ouvert de 11,1 m/s (40 km/h) '
+          '\\cite{cruz2019_ten_percent_wind_rule} … avance à environ 10 % de la vitesse moyenne du vent ouvert … aux vents de plus de 8,3 m/s '
+          '(30 km/h), limite où se situe F2 … le vent à hauteur de flamme est la moitié du vent ouvert',
           [(30 / 3.6, '=', 8.3, 1), (40 / 3.6, '=', 11.1, 1)]
           + [(abs(fires[f]['wind'] - k / 3.6 / 2) < 0.005 and abs(fires[f]['v'] - k / 3.6 / 10) < 0.005, '=', True, 0)
              for f, k in (('F2', 30), ('F3', 40))])
@@ -173,13 +175,14 @@ def claims(C):
           '\\mathrm{AZ} = 1 dB/m, \\mathrm{TZ} = \\mathrm{TF} = 60 s et \\mathrm{PF} = 0,5',
           [(all(fires[f]['shared'] == (1.0, 60.0, 0.5, 60.0) for f in FIRES), '=', True, 0)])
     lost = [stats.mean(comparative.cells(comparative.rows(), 'loss')[f, '9M3D', 'rules'].values()) for f in FIRES]
-    claim('GOP 9-3, pile à règles : perte selon le feu, min., max. (%)', 'Au GOP 9-3, la pile à règles perd ainsi 54,1 à 57,3 % des paquets',
+    claim('GOP 9-3, pile à règles : perte selon le feu, min., max. (%) (résultats, 3.8, scénario de référence)',
+          'contre 54,1 à 57,3 % dans le scénario de référence',
           [(min(lost), '=', 54.1, 1), (max(lost), '=', 57.3, 1)])
     claim('même perte : dans l\'intervalle visé par le choix de la période (%)', 'perde entre 40 et 60 % des paquets au GOP 9-3',
           [(min(lost), '>', 40, 0), (max(lost), '<', 60, 0)])
     oracle = data.read_tsv(paths.results(paths.STUDY_E0, 'oracle.tsv'))
     cut = oracle and [int(r['unreachable']) for r in oracle if re.search(r'GC-PN-0p03-13_p9.*-rules$', r['set'])]
-    claim('même perte : paquets perdus sans chemin à l\'émission, 60 simulations', 'toutes ces pertes survenant alors qu\'un chemin existe',
+    claim('même perte : paquets perdus sans chemin à l\'émission, 60 simulations', 'Toutes les pertes surviennent donc alors qu\'un chemin existe',
           [(None, '=', 0, 0)] if oracle is None else [(len(cut) == data.SEEDS and sum(cut) == 0, '=', True, 0)])
     worst = [v for (kind, _), v in mes.items() if kind == 'worst']
     claim('oracle, tous les nœuds en panne 60 s avant le front : caméra et puits reliés jusqu\'à la fin, neuf cellules',
@@ -197,7 +200,7 @@ def claims(C):
     jitter = (float(j[1]), float(j[1]) + float(j[2]))
     claim('temporisations des piles inter-couches et d\'AOMDV : HELLO (s), demande de route (s) ; tirage de l\'intervalle H (s)',
           'Il envoie un message de voisinage toutes les 5 s au lieu de chaque seconde, et attend au plus 10 s au lieu de 1 avant … '
-          'un choix à chaque message de voisinage, en moyenne toutes les 5 s (H tiré entre 3,75 et 6,25 s)',
+          'un choix à chaque message de voisinage, en moyenne toutes les 5 s (intervalle tiré entre 3,75 et 6,25 s)',
           [(own('helloInterval_'), '=', 5, 0), (aomdv('hello_interval_') == 1, '=', True, 0), (own('maxRreqTimeout_'), '=', 10, 0),
            (aomdv('max_rreq_timeout_'), '=', 1, 0)] + [(k * own('helloInterval_'), '=', v, 2) for k, v in zip(jitter, (3.75, 6.25))])
     claim('mêmes piles : route active (s), paquets en attente d\'une route',
@@ -230,8 +233,8 @@ def claims(C):
     mac = (paths.NS2, 'mac', 'mac-802_15_4EvalVSN.cc')
     claim('valeurs initiales des tables : choix de la règle (routage, accès), autres actions, pas de puissance ; récompenses de succès les '
           'plus hautes : trame acquittée (puissance), accès de la classe 1',
-          'Les valeurs initiales, 0 ou 0,05 ( … dépassent les récompenses des échecs, toutes négatives, alors que celles des succès montent '
-          'jusqu\'à +1 ou +2',
+          'Les valeurs initiales, 0 ou 0,05 ( … dépassent toutes les récompenses négatives, dont celles de tous les échecs, mais non les '
+          'plus fortes récompenses des succès, jusqu\'à +1 ou +2',
           [(source(r'\? (\d\.\d+) : 0\.0;', paths.NS2, 'aomdv_qpv', 'aomdv_qpv.cc'), '=', 0.05, 2),
            (source(r'rlmQ_\[c\]\[b\]\[a\] = \(a == 4\) \? (\S+) : 0\.0;', *mac), '=', 0.05, 2),
            (source(r'q\.assign\(kRlpStepsNb, (\S+)\);', *mac), '=', 0, 0),
@@ -240,8 +243,8 @@ def claims(C):
     claim('profils (0,6 ; 0,2 ; 0,2) et (0,2 ; 0,6 ; 0,2), λ et γ normalisés à 1/255 près : écart de coût au plus',
           '\\tilde\\gamma à 1/255 près … ces deux derniers donnent le même coût à 0,002 près',
           [((0.6 - 0.2) / 255, '=', 0.002, 3), ((0.6 - 0.2) / 255 <= 0.002, '=', True, 0)])
-    claim('mémoire : voisins, paquets en attente, mémoire vive de l\'ATmega128L (Kio) (tableau des métriques)',
-          '4 voisins et 17 paquets en attente ; 4 Kio sur l\'ATmega128L',
+    claim('mémoire : voisins, paquets en attente (tableau des métriques), mémoire vive de l\'ATmega128L (Kio) (résultats, 3.9)',
+          '4 voisins et 17 paquets en attente … des 4 Kio de mémoire vive d\'un microcontrôleur 8 bits comme l\'ATmega128L',
           [(overhead.NEIGHBOURS, '=', 4, 0), (overhead.HELD, '=', 17, 0), (overhead.SRAM_REF / 1024, '=', 4, 0)])
     nodes = {f: {round(float(r['e_total']) / float(r['e_node'])) for r in data.table('overhead.tsv') if r['fire'] == f} for f in FIRES}
     claim('nœuds qui émettent ou reçoivent au moins une trame, chaque pile et chaque GOP : F1, F2, F3 (énergie du réseau sur celle par nœud)',
@@ -254,8 +257,7 @@ def claims(C):
     # second coded image comes 25 images, 1.00 s, after the first
     claim('vidéo source : images, pas, intervalle (s) ; premier intervalle, les deux premières images identiques (s)',
           '12 des 301 images extraites de la source, dont deux identiques, à 25 images par seconde, soit une sur 26, toutes les 1,04 s après '
-          'un premier intervalle de 1,00 s … prises une sur 26 dans la vidéo source, soit une toutes les 1,04 s après un premier intervalle '
-          'de 1,00 s … prise au moins 1,00 s plus tôt dans la vidéo source',
+          'un premier intervalle de 1,00 s … prise au moins 1,00 s plus tôt dans la vidéo source',
           [(numbers(codec['source', 'images'])[0], '=', 301, 0), (numbers(codec['source', 'step'])[0], '=', 26, 0),
            (numbers(codec['source', 'interval'])[0], '=', 1.04, 2), (26 / 25, '=', 1.04, 2), ((26 - 1) / 25, '=', 1.00, 2)])
     frames = {g: (int(codec['bytes', g + ' M frames']), int(codec['bytes', g + ' D frames'])) for g in GOP.values()}
@@ -366,7 +368,7 @@ def claims(C):
               'numéro ; graines de E0 ; sur d\'autres graines, seules les exécutions de développement de E2 (huit, une simulation chacune) '
               'et sa série à graines nouvelles (180 simulations, aucune sur une graine de E0) ; E4 et E5 sur les graines de E0 (limites)',
               'Les 231 configurations de E4 et E5 reprennent chacune les 20 graines de leur feu dans E0, soit 4 620 simulations sur les 60 '
-              'graines … Seules les huit exécutions de développement de E2 et sa série à graines nouvelles utilisent d\'autres graines … '
+              'graines … Toutes reprennent les graines de E0, sauf les exécutions de développement et la série à graines nouvelles de E2 … '
               'Les séries des sections \\ref{sec:fr-results-gop} et \\ref{sec:fr-results-charge} reprennent en revanche les graines de '
               'l\'étude principale, et leurs écarts n\'ont pas été mesurés sur d\'autres graines',
               [(len(per_set), '=', 231, 0), (set(per_set.values()) == {20}, '=', True, 0), (len(e45), '=', 4620, 0),

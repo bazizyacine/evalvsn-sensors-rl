@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "EvalVSN: Reinforcement Learning for Channel Access in a Cross-Layer Stack for Forest Fire Video Surveillance over Wireless Sensor Networks"
-version: "v2.1.5"
+version: "v2.1.6"
 doi: 10.5281/zenodo.24147853
-date-released: 2026-12-03
+date-released: 2026-12-05
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24147853

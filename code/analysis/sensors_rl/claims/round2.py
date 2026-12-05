@@ -102,7 +102,7 @@ def claims(C):
           'La quatrième configuration de cette pile passe sous l\'agent qui apprend (−2,06 dB [−2,45 ; −1,66], p < 0,001',
           [(sorted(k for k, e in es.items() if e.mean < 0 and e.holm < 0.05) == [4], '=', True, 0)])
     # the four fixed and uniform CSMA/CA settings of before the learned configurations, against the
-    # agent that learns, on each stack: single tests (sections 3.3, 4.1, 5)
+    # agent that learns, on each stack: single tests (supplementary section S1, 4.1)
     fixed = {st: [stats.paired(round2.values('%s-%s-s11' % (st, s), 'psnr'), round2.values(round2.REFERENCES[st]['agent'], 'psnr'))
                   for s, *_ in round2.SETTINGS] for st in ('rules', 'hybrid')}
     for st, name, text, where in (
@@ -114,13 +114,13 @@ def claims(C):
         claim('S08', 'PSNR, quatre paramètres CSMA/CA fixes − l\'agent qui apprend, %s, GOP 9-3, tests uniques : min., max. ; p max. ; bornes '
               'min. et max. ; paramètres, simulations' % name, where.replace('%s', text),
               range_checks(fixed[st], text) + [(len(fixed[st]) == 4 and all(e.mean < 0 for e in fixed[st]), '=', True, 0)])
+    # the series of the two stacks together: its simulations (the range over
+    # both stacks left the conclusions; the two lines above check each stack's)
     both = fixed['rules'] + fixed['hybrid']
-    text = '−2,48 à −1,26 dB, intervalles de −2,96 à −0,76 dB, p < 0,001'
-    claim('S08', 'PSNR, paramètres CSMA/CA fixes − l\'agent qui apprend, les deux piles, tests uniques : min., max. ; p max. ; bornes ; '
-          'simulations de la série', 'font moins bien que lui dans les piles à accès seul et hybride (%s … quatre paramètres CSMA/CA fixes et '
-          'uniformes, pris parmi ses actions (480 simulations … de ses quatre actions les plus fréquentes après celle de la norme (480 '
-          'simulations' % text,
-          range_checks(both, text) + [(sum(e.n for e in both), '=', 480, 0)])
+    claim('S08', 'paramètres CSMA/CA fixes − l\'agent qui apprend, les deux piles : simulations de la série, chacune au-dessous',
+          'quatre paramètres CSMA/CA fixes et uniformes, pris parmi ses actions (480 simulations … de ses quatre actions les plus fréquentes '
+          'après celle de la norme (480 simulations',
+          [(sum(e.n for e in both), '=', 480, 0), (len(both) == 8 and all(e.mean < 0 for e in both), '=', True, 0)])
     gap('S08', 'C2-learned-hybrid-k4-agent', 'PSNR, configuration k4 figée sur la pile hybride − l\'agent qui apprend, Holm sur quatre',
         '−2,06 dB [−2,45 ; −1,66], p < 0,001', es[4])
     gap('S08', 'C2-learned-hybrid-k4-standard', 'PSNR, configuration k4 figée sur la pile hybride − les paramètres de la norme, '

@@ -61,8 +61,12 @@ def claims(C):
     levels = {'load': ['p9', 'p12'], 'fire': list(a['fire']), 'scenario': SCENARIO, 'rate': ['3M9D', '6M6D'], 'coding': ['q01']}
     name = 'PSNR, pile à accès seul − pile à règles'
     claim('S14', name + ' : les niveaux où l\'avance est significative (Holm dans sa série, test unique au coefficient 0,1), ceux où aucune '
-          'différence n\'a été détectée, 18 et 30 s et la grille de 30 m, et celui où elle s\'inverse, 7 s (limites)',
-          'l\'avance de la pile à accès seul est significative, sauf à 7, 18 et 30 s et sur la grille de 30 m. Elle s\'inverse à 7 s',
+          'différence n\'a été détectée, 18 et 30 s et la grille de 30 m, et celui où elle s\'inverse, 7 s (résultats, 3.7 et 3.8)',
+          'Au GOP 9-3, à T = 9 et 12 s, elle dépasse la pile à règles … Sous les sept variantes du feu et quatre des cinq variantes du '
+          'scénario, son avance va de … À 18 et 30 s, aucune différence statistiquement significative n\'a été détectée entre ces deux piles '
+          '… Sur la grille de 30 m, aucune différence statistiquement significative n\'a été détectée non plus … À 7 s, la pile à accès seul '
+          'passe sous la pile à règles … À débit égal, la pile à accès seul dépasse la pile à règles … À ce coefficient, la pile à accès seul '
+          'dépasse la pile à règles',
           [(above == levels, '=', True, 0), (below == [('load', 'p7')], '=', True, 0),
            (sorted((s, k) for s, es in a.items() for k in es if k not in above[s] and (s, k) not in below)
             == [('load', 'p18'), ('load', 'p30'), ('scenario', 'j8')], '=', True, 0)])
@@ -71,11 +75,15 @@ def claims(C):
     verdicts = {'load': {'p7': -1, 'p9': 1, 'p12': 1, 'p18': 0, 'p30': 0},
                 'scenario': {v: int(v in SCENARIO) for v in robustness.SCENARIO_VARIANTS}}
     claim('S14', 'PSNR, piles hybride et à accès seul − pile à règles : avances significatives à 9 et 12 s seules, inversées à 7 s, et sous '
-          'quatre variantes du scénario, toutes sauf la grille de 30 m (introduction, conclusions)',
+          'quatre variantes du scénario, toutes sauf la grille de 30 m (introduction, conclusions ; la pile hybride à 18 et 30 s et sur '
+          'la grille de 30 m : résultats, 3.8, et limites)',
           'parmi cinq périodes d\'alarme, les avances des piles à accès seul et hybride ne sont significatives qu\'à 9 et 12 s. Elles '
-          's\'inversent à 7 s … À 9 s, elles restent significatives sous quatre des cinq variantes du scénario. À 18 et 30 s et sous la '
-          'cinquième, une grille de 30 m, aucune différence statistiquement significative avec la pile à règles n\'a été détectée … les '
-          'avances des piles à accès seul et hybride sur la pile à règles ne sont significatives qu\'à 9 et 12 s. Elles s\'inversent à 7 s',
+          's\'inversent à 7 s … À 9 s, elles restent statistiquement significatives sous quatre des cinq variantes du scénario. À 18 et 30 s et sous la '
+          'cinquième, une grille de 30 m, aucune différence statistiquement significative n\'a été détectée entre la pile à accès seul et '
+          'la pile à règles … les avances des piles à accès seul et hybride sur la pile à règles ne sont significatives qu\'à 9 et 12 s. '
+          'Elles s\'inversent à 7 s … À 18 et 30 s, où la pile à règles ne perd plus que 1,5 et 0,5 % des paquets, aucune différence '
+          'statistiquement significative n\'a été détectée entre les deux piles … Sur la grille de 30 m, aucun gain statistiquement '
+          'significatif des piles à accès seul et hybride sur la pile à règles n\'a été détecté',
           [(all({k: _verdict(e) for k, e in es[s].items()} == verdicts[s] for s in verdicts), '=', True, 0) for es in (hybrid, a)])
     span(name + ' à 9 et 12 s, Holm sur cinq périodes : écarts ; Holm max. ; bornes min. et max. (dB)',
          'Au GOP 9-3, à T = 9 et 12 s, elle dépasse la pile à règles (+2,00 et +2,34 dB, intervalles de 1,38 à 2,96 dB, p < 0,001',
@@ -103,29 +111,25 @@ def claims(C):
     none = [a['load']['p18'], a['load']['p30'], a['scenario']['j8']]
     text = '−0,12 à +0,41 dB, intervalles de −1,15 à +0,93 dB, p ≥ 0,12'
     span(name + ' à 18 et 30 s et sur la grille de 30 m, Holm dans chaque série : aucun p < 0,05 ; écarts min., max. ; Holm min. ; bornes '
-         'min. et max. (limites, conclusions)',
-         'À 18 et 30 s et sur cette grille, aucune différence statistiquement significative n\'a été détectée avec la pile à règles (%s … '
+         'min. et max. (conclusions)',
          'À 18 et 30 s et sous la cinquième, une grille de 30 m, aucune différence statistiquement significative n\'a été détectée entre la '
-         'pile à accès seul et la pile à règles (%s' % (text, text),
+         'pile à accès seul et la pile à règles (%s' % text,
          none, '−0,12 à +0,41 dB, p ≥ 0,12', '−1,15 à +0,93 dB', also=[(all(_verdict(e) == 0 for e in none), '=', True, 0)])
     claim('S14', 'PSNR, piles à accès seul et hybride − pile à règles à 7 s, Holm sur cinq périodes (introduction, conclusions)',
           'Elles s\'inversent à 7 s (−0,73 dB [−1,07 ; −0,38] et −0,92 dB [−1,27 ; −0,57], p < 0,001',
           gap_checks(a['load']['p7'], '−0,73 dB [−1,07 ; −0,38], p < 0,001') + gap_checks(hybrid['load']['p7'], '−0,92 dB [−1,27 ; −0,57], p < 0,001'))
-    six = none + [hybrid['load']['p18'], hybrid['load']['p30'], hybrid['scenario']['j8']]
-    span('PSNR, piles à accès seul et hybride − pile à règles à 18 et 30 s et sur la grille de 30 m : écarts min., max. ; Holm min. ; bornes '
-         'min. et max. ; aucun p < 0,05 (introduction)',
-         'aucune différence statistiquement significative avec la pile à règles n\'a été détectée (−0,53 à +0,89 dB, intervalles de −1,44 à '
-         '+1,97 dB, p ≥ 0,12', six, '−0,53 à +0,89 dB, p ≥ 0,12', '−1,44 à +1,97 dB', also=[(all(_verdict(e) == 0 for e in six), '=', True, 0)])
+    # the range of the six gaps of both stacks at 18 and 30 s and on the 30 m
+    # grid left the introduction: the lines above check the access-only
+    # stack's, P28 (claims/results.py) the hybrid stack's at 18 and 30 s, and
+    # the next line both on the grid
     pair = [a['scenario']['j8'], hybrid['scenario']['j8']]
-    span('PSNR, piles à accès seul et hybride − pile à règles, grille de 30 m : écarts ; p de chacun ; bornes min. et max. (limites)',
-         'Les écarts sont de +0,41 et +0,40 dB (intervalles de −0,11 à +0,93 dB, p = 0,12 pour les deux', pair,
-         '+0,41 et +0,40 dB, p = 0,12', '−0,11 à +0,93 dB', ordered=True)
-    agents = [robustness.period_family('agents', 'rules', 'psnr')['p7'], robustness.scenario_family('gap', 'agents-rules', 'psnr')['j8']]
-    claim('S14', 'PSNR, pile à agents − pile à règles à 7 s (Holm sur cinq périodes) et sur la grille de 30 m (Holm sur cinq variantes) '
-          '(conclusions)',
-          'La pile à agents passe sous la pile à règles à 7 s (−1,76 dB [−2,11 ; −1,41]) et sur cette grille (−1,93 dB [−2,41 ; −1,45], '
-          'p < 0,001 pour les deux',
-          gap_checks(agents[0], '−1,76 dB [−2,11 ; −1,41], p < 0,001') + gap_checks(agents[1], '−1,93 dB [−2,41 ; −1,45], p < 0,001'))
+    claim('S14', 'PSNR, piles à accès seul et hybride − pile à règles, grille de 30 m : aucune des deux avances significative ; '
+          'écarts positifs (limites)',
+          'Sur la grille de 30 m, aucun gain statistiquement significatif des piles à accès seul et hybride sur la pile à règles '
+          'n\'a été détecté',
+          [(all(e.mean > 0 and _p(e) >= 0.05 for e in pair), '=', True, 0)])
+    # the agents stack at 7 s and on the 30 m grid left the conclusions: P29
+    # and G02 check both gaps in 3.8 (claims/results.py, scenario.py)
     text = '(−0,73 dB [−1,07 ; −0,38], p < 0,001'
     claim('S14', name + ' à 7 s, Holm sur cinq périodes : le seul niveau où la pile à accès seul passe sous la pile à règles, comme la pile '
           'hybride (résultats)', 'À 7 s, la pile à accès seul passe sous la pile à règles %s), comme la pile hybride' % text,
@@ -142,9 +146,9 @@ def claims(C):
          list(at.values()), '−0,53 à +1,01 dB, p ≥ 0,23', '−1,46 à +2,06 dB',
          also=[(len(at) == 19 and all(e.holm >= 0.05 and e.lo < 0 < e.hi for e in at.values()), '=', True, 0)])
     text = '(+0,40 dB [0,06 ; 0,74], p = 0,022, test unique'
-    claim('S14', name + ' au coefficient 0,1, GOP 9-3, test unique : la pile hybride au-dessus, p non corrigé (résultats, limites, '
+    claim('S14', name + ' au coefficient 0,1, GOP 9-3, test unique : la pile hybride au-dessus, p non corrigé (résultats, introduction, '
           'conclusions)',
-          'Au coefficient 0,1, en revanche, la pile hybride dépasse la pile à accès seul %s non corrigé … Au coefficient 0,1, la pile '
-          'hybride dépasse cette pile %s … Au coefficient de qualité 0,1, la pile hybride dépasse la pile à accès seul %s … Au GOP 9-3 et '
-          'au coefficient 0,1, la pile hybride dépasse la pile à accès seul %s' % ((text,) * 4),
+          'Au coefficient 0,1, en revanche, la pile hybride dépasse la pile à accès seul %s non corrigé … Au coefficient de qualité 0,1, la '
+          'pile hybride dépasse la pile à accès seul %s … Au GOP 9-3 et au coefficient 0,1, la pile hybride dépasse la pile à accès seul %s'
+          % ((text,) * 3),
           gap_checks(h['coding']['q01'], text) + [(h['coding']['q01'].holm is None, '=', True, 0)])

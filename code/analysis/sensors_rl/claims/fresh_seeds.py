@@ -5,13 +5,14 @@ package's functions:
 
   the series  its three stacks at GOP 9-3, its 60 seeds, twenty per fire,
               that no other simulation uses, its 180 simulations and its two
-              single tests (section 2.7), and its line of the plan table
+              single tests (supplementary section S9), and its line of the
+              plan table
   the tests   the access-only stack minus the rule stack and the hybrid stack
               minus the access-only stack, paired by seed over the 60 seeds,
-              single tests (section 3.3); the first again in the limits (4.4)
-              and in the conclusions
+              single tests (section 3.3 and supplementary section S9); the
+              series again in the limits (4.4)
 
-Its nine sets in the counts of E2 and the seeds of section 2.6 are S12
+Its nine sets in the counts of E2 and the seeds of sections 2.6 and 2.7 are S12
 (claims/methods.py); its two tests in the counts of the tests, S11
 (claims/review.py). The same comparisons on the seeds of E0 and E2, which the
 study's README gives beside them for reading only, are not tested against
@@ -51,7 +52,7 @@ def claims(C):
     fresh = {int(r['seed']) for r in rows}
     single = len(fs.COMPARISONS) == 2 and not any('fresh' in f.series.split() for f in plan.FAMILIES)
 
-    # the series, section 2.7
+    # the series, supplementary section S9
     claim('S15', 'série à graines nouvelles : trois piles au GOP 9-3 (T = 9 s, grille de 40 m) ; graines, vingt par feu, appariées entre '
           'les piles ; aucune dans un autre runs.tsv de data/ ; simulations ; deux tests uniques, hors des familles',
           'Elle mesure trois piles, à règles, à accès seul et hybride, au GOP 9-3 sur 60 graines qu\'aucune autre simulation n\'utilise, '
@@ -67,7 +68,7 @@ def claims(C):
            (plan.collect()['E2']['fresh']['gops'] == {'9-3'} and c['sets'] == 9, '=', True, 0)],
           source=table('revision-plan'))
 
-    # the two tests, section 3.3
+    # the two tests, section 3.3 and supplementary section S9
     ar, ha = fs.test('access - rules'), fs.test('hybrid - access')
     text = ('Sur 60 graines nouvelles, au GOP 9-3, la pile à accès seul dépasse aussi la pile à règles (+1,62 dB [1,19 ; 2,05], '
             'p < 0,001, test unique')
@@ -75,15 +76,12 @@ def claims(C):
           gap_checks(ar, text) + [(ar.n, '=', 60, 0), (ar.holm is None, '=', True, 0)])
     text = ('Entre les piles hybride et à accès seul, aucune différence statistiquement significative n\'a été détectée sur ces graines '
             '(−0,08 dB [−0,54 ; 0,38], p = 0,72, test unique')
-    claim('S15', 'PSNR, pile hybride − pile à accès seul, GOP 9-3, 60 graines nouvelles, test unique : p ≥ 0,05 (résultats)', text,
+    claim('S15', 'PSNR, pile hybride − pile à accès seul, GOP 9-3, 60 graines nouvelles, test unique : p ≥ 0,05 (documents '
+          'supplémentaires, S9)', text,
           gap_checks(ha, text) + [(ha.n == 60 and ha.holm is None and ha.p >= 0.05, '=', True, 0)])
 
-    # the lead again, in the limits and in the conclusions
-    text = ('La pile à accès seul est devenue la comparaison principale après les résultats de l\'étude principale et des ablations, sur '
-            'leurs 60 graines. Sur 60 graines nouvelles, au GOP 9-3, son avance sur la pile à règles est de +1,62 dB [1,19 ; 2,05] '
-            '(p < 0,001, test unique')
-    claim('S15', 'PSNR, pile à accès seul − pile à règles, GOP 9-3, 60 graines nouvelles, test unique ; graines de E0 et E2 (limites)',
-          text, gap_checks(ar, text) + [(ar.n, '=', 60, 0), (data.SEEDS, '=', 60, 0)])
-    text = 'Sur 60 graines nouvelles, son avance au GOP 9-3 est de +1,62 dB [1,19 ; 2,05] (p < 0,001, test unique'
-    claim('S15', 'PSNR, pile à accès seul − pile à règles, GOP 9-3, 60 graines nouvelles, test unique (conclusions)',
-          text, gap_checks(ar, text) + [(ar.n, '=', 60, 0)])
+    # the series again in the limits, without its gap (the line of 3.3 above
+    # checks it; the conclusions no longer give it)
+    claim('S15', 'pile à accès seul − pile à règles, GOP 9-3 : la série à graines nouvelles, ses graines (limites)',
+          'Son avance au GOP 9-3 a aussi été mesurée sur 60 graines nouvelles',
+          [(ar.n, '=', 60, 0), (at_93 and ar.holm is None, '=', True, 0)])

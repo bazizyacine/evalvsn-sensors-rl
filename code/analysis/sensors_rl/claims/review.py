@@ -122,14 +122,15 @@ def main():
     access = {s: round2_analysis.access_only(s) for s in SPLITS}
     six = [(a, s) for a in STACKS + ('pq-tuned',) for s in SPLITS] + [(access[s], s) for s in SPLITS]
     on_time = [quality.mean(a, 'on_time', s) for a, s in six]
-    claim('S04', 'paquets envoyés reçus à temps, six piles du tableau de qualité, trois GOP : min., max. (%) (résultats, limites)',
-          'avant leur échéance va de 22,9 à 56,4 % selon la pile et le GOP … 22,9 à 56,4 % des paquets envoyés y arrivent à temps',
+    claim('S04', 'paquets envoyés reçus à temps, six piles du tableau de qualité, trois GOP : min., max. (%) (limites)',
+          '22,9 à 56,4 % des paquets envoyés y arrivent à temps',
           [(min(on_time), '=', 22.9, 1), (max(on_time), '=', 56.4, 1)])
-    claim('S04', 'échéances manquées, six piles du tableau de qualité, trois GOP : max. sous 0,15 % des paquets reçus',
-          'Une part d\'échéances manquées inférieure à 0,15 % des paquets reçus', [(max(quality.mean(a, 'late', s) for a, s in six), '<', 0.15, 2)])
+    claim('S04', 'échéances manquées, six piles du tableau de qualité, trois GOP : une faible part, max. sous 0,15 % des paquets reçus '
+          '(limites)',
+          'Ni un délai moyen plus court ni une faible part d\'échéances manquées', [(max(quality.mean(a, 'late', s) for a, s in six), '<', 0.15, 2)])
     lost = [quality.mean(a, 'loss', s) for a, s in six]
     claim('S04', 'perte par pile et par GOP, six piles du tableau de qualité : min., max. (%) (limites)',
-          'Or les piles du tableau \\ref{tab:fr-qualite} perdent 44 à 77 % des paquets, selon la pile et le GOP',
+          'Or les piles du tableau \\ref{tab:fr-qualite} perdent en moyenne sur les trois feux 44 à 77 % des paquets, selon la pile et le GOP',
           [(min(lost), '=', 44, 0), (max(lost), '=', 77, 0)])
     shortest = {s: min(STACKS + ('pq-tuned', access[s]), key=lambda a: quality.mean(a, 'delay_mean', s)) for s in SPLITS}
     claim('S04', 'délai moyen des paquets reçus : la pile à accès seul la plus courte des six piles du tableau de qualité à chaque GOP',
@@ -217,10 +218,10 @@ def main():
            (len(A['tests']) - A['family_tests'], '=', 65, 0)])
     # the five tests whose conclusion Wilcoxon changes, in the order of the
     # text: a fixed CSMA/CA setting of the access-only stack against the
-    # standard's (a single test of 3.3), F1 at GOP 6-6 (Table 12), the agents
+    # standard's (a single test of 3.3), F1 at GOP 6-6 (Table 10), the agents
     # stack under decaying exploration (3.5), the forest video and the swap (3.8)
     changed = {(b.title, label) for b, label, *_ in A['differ']}
-    claim('S11', 'Wilcoxon : les cinq tests dont la conclusion change (méthode)',
+    claim('S11', 'Wilcoxon : les cinq tests dont la conclusion change (documents supplémentaires, S3)',
           'L\'un compare un paramètre CSMA/CA fixe de la pile à accès seul aux paramètres de la norme … Deux autres sont l\'écart hybride − '
           'règles sous F1 au GOP 6-6 … sont la perte M1 avec la vidéo forêt et l\'écart agents − règles quand la caméra et le puits sont '
           'échangés',

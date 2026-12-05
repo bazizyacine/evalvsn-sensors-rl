@@ -93,9 +93,8 @@ def claims(C):
     alone, inside = ablation.effects('psnr')
 
     # ------------------------------------------------------- the scenario
-    claim('étude principale E0 : configurations, simulations par configuration, simulations (introduction)',
-          'soit 36 configurations de vingt simulations, une par graine, et 720 simulations en tout',
-          [(len(psnr), '=', 36, 0), (all(len(v) == 20 for v in psnr.values()), '=', True, 0), (len(rs), '=', 720, 0)])
+    # the size of E0 (36 configurations of twenty simulations, 720) left the
+    # introduction: S12 checks it in 2.6 and in the plan table (claims/methods.py)
     rules = [mean(loss[f, s, 'rules'].values()) for f in FIRES for s in SPLITS]
     oracle = [r for r in data.read_tsv(paths.results(paths.STUDY_E0, 'oracle.tsv')) or () if sets.keys(r['set'])[0] == 'rules']
     claim('pile à règles, E0 : perte par cellule, min. et max. (%) ; oracle, 180 simulations, aucun paquet perdu sans chemin '
@@ -105,13 +104,15 @@ def claims(C):
           [(min(rules), '=', 54, 0), (max(rules), '=', 63, 0),
            (len(oracle) == 180 and sum(int(r['unreachable']) for r in oracle) == 0, '=', True, 0)])
     near = [mean(loss[f, '9M3D', 'rules'].values()) for f in FIRES]
-    claim('pile à règles, GOP 9-3 : perte sous chaque feu dans la plage visée, 40 à 60 % (limites)',
-          'pour que la pile à règles perde 40 à 60 % des paquets au GOP 9-3', [(40 <= min(near) <= max(near) <= 60, '=', True, 0)])
-    gap('PSNR, pile à règles − AOMDV, trois GOP, 60 graines (conclusions)',
+    claim('pile à règles, GOP 9-3 : perte sous chaque feu dans la plage visée, 40 à 60 % (méthodes, 2.2 ; limites)',
+          'perde entre 40 et 60 % des paquets au GOP 9-3 … La période d\'alarme de 9 s et les trois feux ont été choisis d\'après la '
+          'perte de la pile à règles au GOP 9-3', [(40 <= min(near) <= max(near) <= 60, '=', True, 0)])
+    gap('PSNR, pile à règles − AOMDV, trois GOP, 60 graines (résultats)',
         '+6,2 dB [5,8 ; 6,7], p < 0,001', comparative.per_seed(psnr, 'rules', 'aomdv')[0])
     e = quality.over_gops('rules', 'pq-tuned', 'psnr')
-    claim('PSNR, pile à règles − AOMDV aux temporisations inter-couches, trois GOP, 60 graines (limites)',
-          'La pile à règles dépasse encore de 4,13 dB AOMDV aux temporisations inter-couches ([3,83 ; 4,42], p < 0,001',
+    claim('PSNR, pile à règles − AOMDV aux temporisations inter-couches, trois GOP, 60 graines (résultats, 3.2 ; limites)',
+          'La pile à règles dépasse encore AOMDV aux temporisations inter-couches (+4,13 dB [3,83 ; 4,42], p < 0,001 … '
+          'La pile à règles dépasse encore AOMDV aux temporisations inter-couches (section \\ref{sec:fr-results-aomdv})',
           [(e.mean, '=', 4.13, 2)] + interval_checks(e, '[3,83 ; 4,42]') + [pv(e.p, '< 0,001')])
     full = [100 * float(r['a0']) / float(r['decisions']) for r in data.read_tsv('agent-trace.tsv') or ()
             if r['agent'] == 'power' and r['t'] == '999']
@@ -134,9 +135,9 @@ def claims(C):
          also=[(len(ar) == 3 and all(significant(e) for e in ar.values()), '=', True, 0)])
     ls = round2.learned_csma('rules', 'standard')
     span('PSNR, configurations apprises, puis figées, de la pile à accès seul − pile à règles, GOP 9-3, celui du gain maximal : min., '
-         'max. ; Holm max. ; bornes min. et max. (discussion, conclusions)',
-         'À ce GOP, les configurations apprises de la pile à accès seul, puis figées, dépassent aussi la pile à règles … Au GOP 9-3, ses '
-         'configurations apprises, puis figées, dépassent aussi la pile à règles (+2,02 à +2,33 dB, intervalles de 1,53 à 2,88 dB, p < 0,001',
+         'max. ; Holm max. ; bornes min. et max. (discussion ; écarts en 3.3)',
+         'À ce GOP, les configurations apprises de la pile à accès seul, puis figées, dépassent aussi la pile à règles … Sur la pile à accès '
+         'seul, toutes dépassent la pile à règles (+2,02 à +2,33 dB, intervalles de 1,53 à 2,88 dB, p < 0,001',
          list(ls.values()), '2,02 à 2,33 dB, p < 0,001', '1,53 à 2,88 dB',
          also=[(max(ar, key=lambda s: ar[s].mean) == '9M3D' and all(significant(e) for e in ls.values()), '=', True, 0)])
     # the period of the main comparison and the one where its lead reverses at
@@ -162,25 +163,26 @@ def claims(C):
     fixed = {st: list(round2.fixed_csma(st, 'agent').values()) for st in ('rules', 'hybrid')}
     claim('PSNR, quatre paramètres CSMA/CA fixes − l\'agent qui apprend, GOP 9-3 : dans chaque pile, tous au-dessous (p < 0,05, tests '
           'uniques) ; configurations figées de la pile à accès seul − l\'agent, aucun Holm < 0,05 (discussion)',
-          'Au GOP 9-3, le gain entier n\'a été atteint qu\'avec des paramètres appris pour chaque nœud et chaque état',
+          'Au GOP 9-3, parmi les configurations mesurées, le gain entier n\'a été atteint qu\'avec des paramètres appris pour chaque '
+          'nœud et chaque état',
           [(all(len(es) == 4 and all(e.mean < 0 and e.p < 0.05 for e in es) for es in fixed.values()), '=', True, 0),
            (all(e.holm >= 0.05 for e in la), '=', True, 0)])
+    # the k4 of the hybrid stack, the only one below the agent, left the
+    # limits: the span of the eighth configuration below checks it (abstract, introduction,
+    # conclusions), as S08 in 3.3
     lh = round2.learned_csma('hybrid', 'agent')
-    gap('PSNR, configuration k4 figée de la pile hybride − l\'agent qui apprend, GOP 9-3, Holm sur quatre : la seule des quatre sous '
-        'l\'agent avec Holm < 0,05 (limites)',
-        'une configuration figée sur quatre passe sous l\'agent qui apprend (−2,06 dB [−2,45 ; −1,66], p < 0,001', lh[4],
-        also=[(len(lh) == 4 and [k for k, e in lh.items() if significant(e, -1)] == [4], '=', True, 0)])
     ld = list(round2.learned_csma('rules', 'agent', 'declared').values())
     span('voisins déclarés morts par simulation, configurations figées de la pile à accès seul − l\'agent qui apprend, GOP 9-3, tests '
-         'uniques : min., max. ; p max. ; bornes min. et max. ; toutes au-dessous (limites)',
-         'ses configurations apprises, figées sans exploration pendant la mission, les réduisent davantage que l\'agent qui apprend dans la '
-         'pile à accès seul (−4,1 à −1,9 par simulation, intervalles de −5,0 à −0,8, p ≤ 0,002, tests uniques',
+         'uniques : min., max. ; p max. ; bornes min. et max. ; toutes au-dessous (résultats, 3.3 ; limites)',
+         'Dans la pile à accès seul, les quatre configurations figées réduisent davantage les déclarations de voisins morts que l\'agent '
+         'qui apprend (−4,1 à −1,9 par simulation, intervalles de −5,0 à −0,8, p ≤ 0,002, tests uniques … ses configurations apprises, '
+         'figées sans exploration pendant la mission, les réduisent davantage que l\'agent qui apprend dans la pile à accès seul',
          ld, '−4,1 à −1,9 par simulation, p ≤ 0,002', '−5,0 à −0,8',
          also=[(len(ld) == 4 and all(e.holm is None and significant(e, -1) for e in ld), '=', True, 0)])
     ha = round2.access_gops('hybrid - access')
     span('PSNR, pile hybride − pile à accès seul, trois GOP : min., max. ; Holm min. ; bornes min. et max. (résumé, introduction, '
-         'discussion, conclusions)',
-         '−0,23 à +0,02 dB, intervalles de −0,66 à +0,69 dB, p ≥ 0,84 … −0,23 à +0,02 dB (intervalles de −0,66 à +0,69 dB, p ≥ 0,84',
+         'conclusions)',
+         '−0,23 à +0,02 dB, intervalles de −0,66 à +0,69 dB, p ≥ 0,84',
          list(ha.values()), '−0,23 à +0,02 dB, p ≥ 0,84', '−0,66 à +0,69 dB',
          also=[(len(ha) == 3 and all(e.holm >= 0.05 for e in ha.values()), '=', True, 0)])
     claim('PSNR, coefficient de qualité 0,01 : pile hybride − pile à accès seul, aucun Holm < 0,05 aux trois GOP ; pile à accès seul − '
@@ -201,7 +203,7 @@ def claims(C):
          '+0,89 dB, p ≥ 0,070 … dans les piles à accès seul et hybride, aucune différence statistiquement significative n\'a été détectée '
          'entre sept des huit configurations d\'accès apprises, puis figées, et l\'agent qui apprend (+0,02 à +0,48 dB, intervalles de '
          '−0,45 à +0,89 dB, p ≥ 0,070 … aucune différence statistiquement significative n\'a été détectée entre sept des huit '
-         'configurations figées et l\'agent qui apprend (+0,02 à +0,48 dB, intervalles de −0,45 à +0,89 dB, p ≥ 0,070',
+         'configurations apprises, puis figées, et l\'agent qui apprend (+0,02 à +0,48 dB, intervalles de −0,45 à +0,89 dB, p ≥ 0,070',
          seven, '+0,02 à +0,48 dB, p ≥ 0,070', '−0,45 à +0,89 dB',
          also=[(len(seven) == 7 and all(e.holm >= 0.05 for e in seven) and len(lh) == 4
                 and [k for k, e in lh.items() if significant(e, -1)] == [4], '=', True, 0)])
@@ -211,7 +213,7 @@ def claims(C):
         'sous l\'agent qui apprend (−2,06 dB [−2,45 ; −1,66], p < 0,001', lh[4], written='−2,06 dB [−2,45 ; −1,66], p < 0,001')
     out = [k for k, e in lh.items() if round2.flagged(e)]
     claim('PSNR, configurations figées − l\'agent qui apprend, les sept : intervalles sans zéro avec Holm ≥ 0,05, k2 et k3 de la pile '
-          'hybride seules, leurs écarts positifs (introduction, conclusions)',
+          'hybride seules, leurs écarts positifs (introduction)',
           'Deux de ces intervalles, dans la pile hybride, excluent toutefois zéro en faveur de la configuration figée',
           [(out == [2, 3] and all(lh[k].mean > 0 for k in out) and not any(round2.flagged(e) for e in la), '=', True, 0)])
     # the agents of the power, of the congestion and of the discovery (limits):
@@ -258,11 +260,10 @@ def claims(C):
     # the memory the agents take on a node (analysis/overhead.memory, which
     # P43 checks in 3.9), one agent against six
     _, mem = overhead.memory()
-    claim('mémoire des agents par nœud (octets) : pile à accès seul, un agent ; pile hybride, six agents, cinq de plus (résumé, '
-          'introduction, discussion, conclusions)',
-          'La pile hybride confie '
-          'à des agents cinq décisions de plus que la pile à accès seul … six agents et 863 octets par nœud, contre un agent et 338 '
-          'octets … Elle compte six agents (863 octets par nœud), contre un (338 octets) pour la pile à accès seul',
+    claim('mémoire des agents par nœud (octets) : pile à accès seul, un agent ; pile hybride, six agents, cinq de plus (introduction, '
+          'conclusions)',
+          'La pile hybride confie à des agents cinq décisions de plus que la pile à accès seul … Elle compte six agents (863 octets par '
+          'nœud), contre un (338 octets) pour la pile à accès seul',
           [(mem['access']['node'], '=', 338, 0), (mem['hybrid']['node'], '=', 863, 0),
            ((len(overhead.AGENTS['access']), len(overhead.AGENTS['hybrid'])) == (1, 6), '=', True, 0)])
     claim('PSNR, agents seuls sur la pile à règles et retirés de la pile hybride, GOP 9-3, coefficient 0,01 : l\'accès au canal, le seul '
@@ -280,11 +281,11 @@ def claims(C):
         'd\'exploration constant, cet agent abaisse le PSNR de la pile à règles comme celui de la pile hybride',
         alone['B'], written='−1,42 dB [−2,08 ; −0,75], p < 0,001',
         also=[(significant(alone['B'], -1) and significant(inside['B'], -1) and significant(ah['9M3D']), '=', True, 0)])
-    gap('PSNR, pile à agents − pile à règles, trois GOP, 60 graines (introduction, conclusions)',
+    gap('PSNR, pile à agents − pile à règles, trois GOP, 60 graines (résultats, conclusions)',
         '−0,01 dB [−0,32 ; 0,29], p = 0,94',
         comparative.per_seed(psnr, 'agents', 'rules')[0])
     gap('PSNR, pile à agents, exploration des sept agents décroissante − constante, GOP 9-3, Holm sur deux (conclusions)',
-        'gagne 1,55 dB ([1,04 ; 2,05], p < 0,001 … elle gagne aussi au GOP 9-3 (+1,55 dB [1,04 ; 2,05], p < 0,001', controls.decay()['agents'])
+        'gagne 1,55 dB ([1,04 ; 2,05], p < 0,001', controls.decay()['agents'])
     claim('PSNR, agent de détection de rupture seul sur la pile à règles, Holm sur sept : le seul agent sous sa règle avec Holm < 0,05, '
           'seul et dans la pile hybride (conclusions)',
           'cet agent, ajouté seul à la pile à règles, est le seul dont une baisse statistiquement significative du PSNR ait été détectée à ce '
@@ -314,19 +315,17 @@ def claims(C):
           + [pv(max(e.holm for e in slow + gained), '< 0,001'), (all(significant(e) for e in slow + gained), '=', True, 0)])
     under = list(greedy['hybrid'].values())
     span('PSNR, agent de détection de rupture sans exploration − pile hybride, trois GOP : min., max. ; Holm min. ; bornes min. et max. '
-         '(discussion)',
+         '(résultats, conclusions)',
          '+0,14 à +0,51 dB, intervalles de −0,24 à +1,09 dB, p ≥ 0,071', under, '+0,14 à +0,51 dB, p ≥ 0,071', '−0,24 à +1,09 dB',
          also=[(all(e.holm >= 0.05 for e in under), '=', True, 0)])
     claim('PSNR, agent de détection de rupture sans exploration − pile hybride : seul le GOP 6-6 a l\'intervalle sans zéro, Holm ≥ 0,05 '
-          '(discussion, conclusions)',
-          'Quand l\'agent de détection de rupture n\'explore pas (\\varepsilon = 0), aucune différence statistiquement significative n\'a été '
-          'détectée entre elles, aux trois GOP (+0,14 à +0,51 dB, intervalles de −0,24 à +1,09 dB, p ≥ 0,071). L\'intervalle du GOP 6-6 '
-          'exclut toutefois zéro … Avec \\varepsilon = 0 pour cet agent, aucune différence statistiquement significative n\'a été détectée '
+          '(conclusions)',
+          'Avec \\varepsilon = 0 pour cet agent, aucune différence statistiquement significative n\'a été détectée '
           'entre les piles à agents et hybride, à aucun GOP (+0,14 à +0,51 dB, intervalles de −0,24 à +1,09 dB, p ≥ 0,071). L\'intervalle '
           'du GOP 6-6 exclut toutefois zéro',
           [(sorted(s for s, e in greedy['hybrid'].items() if round2.flagged(e)) == ['6M6D'], '=', True, 0)])
     frozen = stats.paired(quality.values('agents-frozen', 'psnr', '9M3D'), quality.values('hybrid-frozen', 'psnr', '9M3D'))
-    gap('PSNR, pile à agents − pile hybride sans apprentissage ni exploration, GOP 9-3, test unique (discussion, conclusions)',
+    gap('PSNR, pile à agents − pile hybride sans apprentissage ni exploration, GOP 9-3, test unique (résultats, conclusions)',
         '+0,15 dB [−0,42 ; 0,71], p = 0,60', frozen)
     lead = {name: sorted(s for s, e in es.items() if significant(e, -1)) for name, es in (
         ('constant', {s: stats.paired(quality.values('agents', 'psnr', s), quality.values('hybrid', 'psnr', s)) for s in SPLITS}),
@@ -341,18 +340,19 @@ def claims(C):
            (all(significant(e) for e in ah.values()) and significant(controls.decayed_agents()['hybrid']), '=', True, 0)])
     # its table and its decisions in the traced runs, GOP 9-3 (break-agent.tsv)
     pick, best, declared = ({k: controls.brk('agents', '%s%d' % (c, k)) for k in controls.COUNTS} for c in ('pick', 'best', 'decl'))
-    claim('agent de détection de rupture : couples où trois échecs ont la plus grande valeur, sur le total, pas tous (résumé, '
+    claim('agent de détection de rupture : couples où trois échecs ont la plus grande valeur, sur le total, pas tous (résultats, 3.4 ; '
           'introduction, discussion, conclusions)',
-          'le choix de la règle, trois échecs, garde la plus grande valeur pour 36 des 41 couples de nœud et d\'état observés. La table '
-          'ne préfère donc pas partout la règle … la table de cet agent ne préfère pas partout la règle des trois échecs … la table de '
+          'trois échecs gardent la plus grande valeur pour 36 des 41 couples de nœud et d\'état observés … Sa table ne préfère pas partout '
+          'la règle des trois échecs … la table de cet agent ne préfère pas partout la règle des trois échecs … la table de '
           'l\'agent de détection de rupture ne préfère pas partout la règle',
           [(best[3], '=', 36, 0), (sum(best.values()), '=', 41, 0), (best[3] < sum(best.values()), '=', True, 0)])
-    claim('agent de détection de rupture : part de ses décisions, et de ses déclarations, d\'un seul échec (%) (introduction, '
-          'discussion, conclusions)',
-          'Les actions explorées d\'un seul échec, 2,4 % de ses décisions, produisent pourtant 70 % des déclarations que ses compteurs '
-          'enregistrent … 70 % des déclarations que ses compteurs enregistrent dans la pile à agents viennent d\'actions explorées d\'un '
-          'seul échec … et son exploration persistante d\'un seul échec produit 70 % des déclarations que ses compteurs enregistrent',
-          [(100 * pick[1] / sum(pick.values()), '=', 2.4, 1), (100 * declared[1] / sum(declared.values()), '=', 70, 0)])
+    claim('agent de détection de rupture : part de ses décisions, et de ses déclarations, d\'un seul échec (%) ; peu nombreuses, la '
+          'plupart (résultats, 3.4 ; discussion, conclusions)',
+          'Il choisit un seul échec dans 2,4 % d\'entre elles … les compteurs de l\'agent enregistrent par simulation, soit 70 % … Les '
+          'actions explorées d\'un seul échec, peu nombreuses, produisent pourtant la plupart des déclarations que ses compteurs enregistrent '
+          '… et son exploration persistante d\'un seul échec produit 70 % des déclarations que ses compteurs enregistrent',
+          [(100 * pick[1] / sum(pick.values()), '=', 2.4, 1), (100 * declared[1] / sum(declared.values()), '=', 70, 0),
+           (100 * declared[1] / sum(declared.values()) > 50, '=', True, 0)])
 
     # --------------------------------------------------- the hybrid stack
     gap('PSNR, pile hybride − pile à règles, trois GOP, 60 graines (introduction, conclusions)',
@@ -363,7 +363,7 @@ def claims(C):
         'l\'apprentissage glouton dépasse la politique figée sur le choix initial de ses six agents (+1,61 dB [1,11 ; 2,10], '
         'p < 0,001 … Au GOP 9-3, la pile hybride à apprentissage glouton dépasse la même pile figée sur le choix initial de ses agents',
         round2.crossing()['learning alone'], written='+1,61 dB [1,11 ; 2,10], p < 0,001')
-    gap('perte du niveau M1, pile hybride − pile à règles, trois GOP, 60 graines (discussion, conclusions)',
+    gap('perte du niveau M1, pile hybride − pile à règles, trois GOP, 60 graines (conclusions)',
         '−4,4 points [−6,7 ; −2,2], p < 0,001',
         comparative.per_seed(m1, 'hybrid', 'rules')[0])
     am1 = round2.access_gops('access - rules', 'm1loss')
@@ -388,11 +388,13 @@ def claims(C):
           [(all(significant(e) for e in (pf['psnr']['p12'], sv['psnr']['swap'])), '=', True, 0),
            (all(significant(e, -1) for e in (pf['loss']['p12'], pf['psnr']['p7'], seven)), '=', True, 0)])
     eqd = {s: stats.paired(rev(s, '9M3D'), rev(s, '3M9D', 'p9r65')) for s in ('rules', 'hybrid')}
-    claim('PSNR, GOP 9-3 − GOP 3-9 à débit égal, piles à règles et hybride, tests uniques (discussion)',
-          'l\'avance du GOP 9-3 sur le GOP 3-9 est de 5,12 dB [4,39 ; 5,85] avec la pile à règles. Elle est de 5,63 dB [5,11 ; 6,14] avec '
-          'la pile hybride (p < 0,001 pour les deux',
+    claim('PSNR, GOP 9-3 − GOP 3-9 à débit égal, piles à règles et hybride, tests uniques ; les deux au-dessus de 5 dB (résultats, 3.7 ; '
+          'discussion)',
+          'L\'écart est de 5,12 dB [4,39 ; 5,85] avec la pile à règles et de 5,63 dB [5,11 ; 6,14] avec la pile hybride (p < 0,001 pour '
+          'les deux, tests uniques … À débit moyen de paquets égal, le GOP 9-3 dépasse le GOP 3-9 de plus de 5 dB avec les piles à règles '
+          'et hybride',
           gap_checks(eqd['rules'], '5,12 dB [4,39 ; 5,85]') + gap_checks(eqd['hybrid'], '5,63 dB [5,11 ; 6,14]')
-          + [pv(max(e.p for e in eqd.values()), '< 0,001')])
+          + [pv(max(e.p for e in eqd.values()), '< 0,001'), (min(e.mean for e in eqd.values()) > 5, '=', True, 0)])
     leads = list(comparative.paired_cells(psnr, 'hybrid', 'rules').values()) + list(round2.access_cells('access - rules').values())
     claim('avances des piles hybride et à accès seul sur la pile à règles, neuf cellules chacune (tableau des écarts) : la plus haute, et '
           'la plus haute borne, sous celle du GOP 9-3 sur le GOP 3-9 à débit égal et sous sa plus basse borne (discussion)',
@@ -400,11 +402,11 @@ def claims(C):
           [(max(e.mean for e in leads) < min(e.mean for e in eqd.values()), '=', True, 0),
            (max(e.hi for e in leads) < min(e.lo for e in eqd.values()) and len(leads) == 18, '=', True, 0)])
     terms = {t[0]: t for t in comparative.anova(rs)}
-    claim('ANOVA de E0 : ses piles, les trois piles inter-couches ; feu, pile × feu, p ≥ 0,05 ; η² partiel du GOP au-dessus de celui de '
-          'la pile (discussion, conclusions)',
-          'Dans l\'analyse à mesures répétées, qui porte sur les trois piles inter-couches de l\'étude principale … '
-          'aucun effet statistiquement significatif du feu n\'a été détecté, ni sur le PSNR ni sur l\'écart entre ces piles … '
-          'la qualité dépend davantage du GOP que du choix entre les trois piles inter-couches',
+    claim('ANOVA de E0 : ses piles, les trois piles inter-couches (méthodes) ; feu, pile × feu, p ≥ 0,05 (résultats, 3.7) ; η² partiel du '
+          'GOP au-dessus de celui de la pile (discussion, conclusions)',
+          'Une analyse de la variance à mesures répétées teste enfin les effets de la pile, du feu et du GOP sur le PSNR des trois piles '
+          'inter-couches de E0 … Aucun effet statistiquement significatif du feu n\'a été détecté sur le PSNR … ni sur l\'écart entre les '
+          'piles … la qualité dépend davantage du GOP que du choix entre les trois piles inter-couches',
           [(sorted({r['stack'] for r in rs if r['stack'] != 'aomdv'}) == sorted(CROSS), '=', True, 0),
            (bool(terms['fire'][4] >= 0.05 and terms['stack x fire'][7] >= 0.05), '=', True, 0),
            (bool(terms['split'][5] > terms['stack'][5]), '=', True, 0)])
@@ -413,10 +415,10 @@ def claims(C):
             'hybrid': lambda s: 'hybrid', 'agents': lambda s: 'agents'}
     cell = {(st, s, f): mean(x for k, x in quality.values(a(s), 'psnr', s).items() if k[0] == f)
             for st, a in arms.items() for s in SPLITS for f in FIRES}
-    claim('PSNR moyen par cellule, six piles du tableau du PSNR : aucune à 28 dB aux GOP 3-9 et 6-6 ; au GOP 9-3, les piles à accès seul '
-          'et hybride seules au-dessus, sous les trois feux (discussion)',
-          'peut atteindre le seuil de PSNR de 28 dB. Aucune pile ne l\'atteint aux GOP 3-9 et 6-6. Au GOP 9-3, seules les piles à accès seul '
-          'et hybride le dépassent, sous les trois feux',
+    claim('PSNR moyen par cellule, six piles du tableau du PSNR : aucune à 28 dB aux GOP 3-9 et 6-6 (discussion) ; au GOP 9-3, les piles '
+          'à accès seul et hybride seules au-dessus, sous les trois feux (résultats, 3.5)',
+          'peut atteindre le seuil de PSNR de 28 dB. Aucune pile ne l\'atteint aux GOP 3-9 et 6-6 … Au GOP 9-3, seules les piles à accès '
+          'seul et hybride ont un PSNR moyen au-dessus du seuil de PSNR, 28 dB, sous chacun des trois feux',
           [(max(x for (st, s, f), x in cell.items() if s != '9M3D') < 28, '=', True, 0),
            (all(sorted(st for st in arms if cell[st, '9M3D', f] > 28) == ['access', 'hybrid'] for f in FIRES), '=', True, 0)])
     level = {(series, v.key): v for series in ('load', 'scenario') for v in access_series.SERIES[series]}
@@ -431,8 +433,8 @@ def claims(C):
                 else coding.mean(st + '-q01', '9M3D', 'p9', 'psnr')) for st in cross}
     claim('PSNR moyen au GOP 9-3 : les quatre piles inter-couches au-dessus de 28 dB à 12, 18 et 30 s, sous la vidéo fumée et au '
           'coefficient 0,1 ; sur la grille de 30 m, toutes sauf la pile à agents ; AOMDV à 18 et 30 s ; aucune pile sous la vidéo forêt '
-          '(discussion)',
-          'À ce GOP, les quatre piles inter-couches le dépassent aussi à 12, 18 et 30 s, avec la vidéo fumée et au coefficient de 0,1. Sur '
+          '(documents supplémentaires, S6)',
+          'À ce GOP, les quatre piles inter-couches le dépassent à 12, 18 et 30 s, avec la vidéo fumée et au coefficient de 0,1. Sur '
           'la grille de 30 m, toutes le dépassent sauf la pile à agents. AOMDV le dépasse à 18 et 30 s, mais aucune pile avec la vidéo forêt',
           [([p for p in robustness.PERIODS if all(at(st, ('load', p)) > 28 for st in cross)] == ['p12', 'p18', 'p30'], '=', True, 0),
            ([p for p in robustness.PERIODS if at('pq', ('load', p)) > 28] == ['p18', 'p30'], '=', True, 0),
@@ -443,8 +445,8 @@ def claims(C):
     again = access_series.families()['fire', 'access - rules']
     claim('piles hybride et à accès seul − règles, sept variantes du feu et référence : l\'avance significative sous chacune ; valeurs de '
           'AZ (dB/m) et de PF (limites)',
-          'Les avances des piles à accès seul et hybride restent significatives à chaque valeur mesurée de AZ et de PF, et sous deux lois de '
-          'ces instants. Ces valeurs vont de 0,15 à 1,65 dB/m pour AZ et de 0 à 0,75 pour PF',
+          'Les avances des piles à accès seul et hybride restent statistiquement significatives à chaque valeur mesurée de AZ et de PF, et sous deux lois de '
+          'ces instants … Ces valeurs vont de 0,15 à 1,65 dB/m pour AZ et de 0 à 0,75 pour PF',
           [(all(significant(e) for e in list(gain.values()) + list(again.values())) and len(gain) == len(again) == 7, '=', True, 0),
            (significant(robustness.fire()['reference']['psnr']), '=', True, 0),
            (min(AZ), '=', 0.15, 2), (max(AZ), '=', 1.65, 2), (min(PF), '=', 0, 0), (max(PF), '=', 0.75, 2)])
@@ -456,7 +458,7 @@ def claims(C):
           'référence de même graine (les colonnes de mesure de runs.tsv que les deux fournissent), min. et max. ; leurs déclarations ne '
           'changent que firefail (PF de référence 0,5) ou firefaildist (limites ; report --only identical)',
           'Sous les valeurs de PF autres que 0,5 et la seconde loi, seules 9 à 21 des 60 simulations de chaque pile diffèrent de celles '
-          'du scénario de référence. Ces variantes ne changent en effet que les pannes avant combustion',
+          'du scénario de référence. Ces variantes ne changent que les pannes avant combustion',
           [(None if bounds is None else bounds[0], '=', 9, 0), (None if bounds is None else bounds[1], '=', 21, 0),
            (data.SEEDS, '=', 60, 0), (all(c is not None and set(c) <= {'firefail', 'firefaildist'} for c in changes), '=', True, 0),
            ([v for v in identical.FAILURES if v.startswith('pf')] == [v for v in robustness.FIRE_VARIANTS if v.startswith('pf')]
@@ -501,6 +503,9 @@ def results(C):
           'La perte globale baisse avec ces quatre piles, et le nombre d\'images qui atteignent le seuil de PSNR augmente avec les trois '
           'piles inter-couches',
           [(all(moves('loss', s, -1) for s, _ in coding.STACKS) and all(moves('usable', s, 1) for s in CROSS), '=', True, 0)])
+    # the losses and the images of table S4 at both coefficients, which 3.7
+    # repeated, left the text: S03 checks them in the table's rows
+    # (claims/tables.py, revision-qualite-coef)
 
     # 3.9, the costs: the operations, the radio and the hellos
     claim('opérations par paquet : comparaisons des quatre agents ; trois opérations de mise à jour par agent ; deux tirages par agent (3.9)',

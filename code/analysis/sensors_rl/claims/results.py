@@ -206,7 +206,7 @@ def main():
               [(one, '=', 13.1, 1), (counted, '=', 18.6, 1), (100 * one / counted, '=', 70, 0)])
         n = mean(rev('agents-tr', m='declared').values())
         claim('P10', 'pile à agents : déclarations par simulation, dont après le dernier relevé des compteurs',
-              'La pile à agents fait 19,9 déclarations par simulation (tableau \\ref{tab:fr-controles}), dont 1,3 après le dernier '
+              'La pile à agents fait 19,9 déclarations par simulation (documents supplémentaires, tableau S2), dont 1,3 après le dernier '
               'relevé de ces compteurs',
               [(n, '=', 19.9, 1), (n - counted, '=', 1.3, 1)])
     sa = {k: 100 * v / rev('agents-tr', m='declared')[k] for k, v in rev('agents-tr', m='false_declared').items() if rev('agents-tr', m='declared')[k] > 0}
@@ -246,7 +246,7 @@ def main():
     claim('P11', 'pile hybride sous décroissance moins pile hybride, Holm sur deux piles', '−0,34 dB [−0,84 ; 0,17], p = 0,19',
           pair_checks(rh, -0.34, -0.84, 0.17) + [pv(h2[1], '= 0,19')])
     claim('P11', 'pile à agents sous décroissance : déclarations par simulation ; moins pile à agents, Holm sur deux piles',
-          'ramène la pile à agents à 9,3 déclarations par simulation et relève son PSNR (+1,55 dB [1,04 ; 2,05], p < 0,001',
+          'ramène la pile à agents à 9,3 déclarations par simulation (documents supplémentaires, tableau S2) et relève son PSNR (+1,55 dB [1,04 ; 2,05], p < 0,001',
           pair_checks(ra, 1.55, 1.04, 2.05) + [pv(h2[0], '< 0,001'), (mean(rev('agents-edec', m='declared').values()), '=', 9.3, 1)])
     text = '+1,88 dB [1,13 ; 2,64], p < 0,001'
     claim('P11', 'effet de la décroissance, pile à agents moins pile hybride, test unique',
@@ -287,7 +287,7 @@ def main():
         claim('P13', 'nœuds qui décident, chemin, congestion, accès, min. et max.', 'de la congestion et de l\'accès au canal décident sur 69 à 70 nœuds', [(min(nodes), '=', 69, 0), (max(nodes), '=', 70, 0)], source=LETTER_1)
         claim('P13', 'médiane des décisions par nœud, min. et max.', 'avec une médiane de 529 à 541 décisions par nœud', [(min(med), '=', 529, 0), (max(med), '=', 541, 0)], source=LETTER_1)
         claim('P13', 'avant la détection, intervalle de 40 à 60 s : couples hors du choix initial, chemin, congestion et accès (%)',
-              'Entre 40 et 60 s, avant cet instant, 0,1 % des couples des agents du chemin, de la congestion et de l\'accès au canal ont quitté ce '
+              'Entre 40 et 60 s, avant t_d, 0,1 % des couples des agents du chemin, de la congestion et de l\'accès au canal ont quitté ce '
               'choix',
               [(trace('hybrid', a, 40, 'changed'), '=', 0.1, 1) for a in ('path', 'congestion', 'access')])
         claim('P13', 'chemin hors du choix initial, intervalles de 120 à 140 s puis de 140 à 160 s (%)',
@@ -418,11 +418,11 @@ def main():
         # the M1 loss and the PSNR the figure illustrates, and why AOMDV's
         # image is an earlier one: none of the packets of image 8 arrived
         access = round2.access_only('9M3D')
-        claim('P19', 'frame 8, texte : perte (%) et PSNR (dB) des piles à règles, à accès seul et hybride, aucune perte de M1 ; perte de M1 '
-              '(%) et PSNR de la pile à agents ; AOMDV, tous les paquets perdus',
-              'Avec AOMDV, aucun paquet de cette image n\'arrive au puits … Les piles à règles, à accès seul et hybride en perdent 40, 39 et '
-              '36 %, mais aucun du niveau M1, et l\'image atteint 33,2, 32,9 et 32,5 dB. La pile à agents perd 19 % de ce niveau, et '
-              'l\'image atteint 22,8 dB',
+        claim('P19', 'frame 8, texte (résultats, 3.6 ; documents supplémentaires, S10) : perte (%) et PSNR (dB) des piles à règles, à '
+              'accès seul et hybride, aucune perte de M1 ; perte de M1 (%) et PSNR de la pile à agents ; AOMDV, tous les paquets perdus',
+              'Sur une même image (documents supplémentaires, figure S6), les piles à règles, à accès seul et hybride perdent 40, 39 et 36 % de ses paquets, mais aucun du niveau M1 '
+              '(33,2, 32,9 et 32,5 dB). La pile à agents perd 19 % de ce niveau (22,8 dB … '
+              'Avec AOMDV, aucun paquet de cette image n\'arrive au puits',
               [(g('rules', 'loss'), '=', 40, 0), (g(access, 'loss'), '=', 39, 0), (g('hybrid', 'loss'), '=', 36, 0),
                (g('rules', 'psnr'), '=', 33.2, 1), (g(access, 'psnr'), '=', 32.9, 1), (g('hybrid', 'psnr'), '=', 32.5, 1),
                (g('rules', 'l1loss') == 0 and g(access, 'l1loss') == 0 and g('hybrid', 'l1loss') == 0, '=', True, 0),
@@ -431,7 +431,8 @@ def main():
         # the caption: each decoded panel's PSNR and M1 loss
         caption = [('AOMDV', 'pq', '17,3', 100), ('pile à règles', 'rules', '33,2', 0), ('pile à accès seul', access, '32,9', 0),
                    ('pile à agents', 'agents', '22,8', 19), ('pile hybride', 'hybrid', '32,5', 0)]
-        claim('P19', 'frame 8, légende de la figure : PSNR (dB) et perte de M1 (%) de chaque pile',
+        claim('P19', 'frame 8, légende de la figure de la galerie (documents supplémentaires, S10) : PSNR (dB) et perte de M1 (%) de '
+              'chaque pile',
               ' … '.join('%s, %s dB, %d %%' % (name, db, m1) for name, _, db, m1 in caption),
               [c for _, arm, db, m1 in caption
                for c in ((g(arm, 'psnr'), '=', float(db.replace(',', '.')), 1), (g(arm, 'l1loss'), '=', m1, 0))])
@@ -459,18 +460,9 @@ def main():
           [(f(cl[st]), '=', v, 0) for st, vs in (('aomdv', (74, 79)), ('rules', (54, 63)), ('agents', (49, 61)), ('hybrid', (46, 56)))
            for f, v in zip((min, max), vs)])
 
-    # P25, the ranking per cell over the six stacks of the PSNR table (discussion, 4.3)
-    arms6 = {'aomdv': lambda s: 'pq', 'tuned': lambda s: 'pq-tuned', 'rules': lambda s: 'rules', 'access': round2.access_only,
-             'agents': lambda s: 'agents', 'hybrid': lambda s: 'hybrid'}
-    ranks = [{st: mean(x for k, x in quality.values(a(s), 'psnr', s).items() if k[0] == f) for st, a in arms6.items()}
-             for s in SPLITS for f in FIRES]
-    tops = [max(m, key=m.get) for m in ranks]
-    claim('P25', 'neuf cellules, six piles du tableau du PSNR : AOMDV la plus basse dans chacune ; la plus haute, pile à accès seul (cinq) '
-          'ou hybride (quatre)',
-          'Dans les neuf cellules, en revanche, AOMDV a le PSNR moyen le plus faible, et la pile à accès seul (cinq cellules) ou hybride '
-          '(quatre) le plus élevé',
-          [(len(ranks) == 9 and all(min(m, key=m.get) == 'aomdv' for m in ranks), '=', True, 0),
-           ((tops.count('access'), tops.count('hybrid')) == (5, 4), '=', True, 0)])
+    # P25, the ranking per cell over the six stacks of the PSNR table, left
+    # the discussion (4.3): S03 checks every cell of the table
+    # (claims/tables.py, comparatif-psnr)
 
     # P26, P27, volume (packet counts of the methods: 5 738, 5 544 and 5 352)
     sh = coding.volume_shares()
@@ -535,7 +527,7 @@ def main():
     text = '2,02 et 2,42 dB (intervalles de 1,50 à 3,02 dB, p < 0,001'
     claim('P28', 'hybride moins règles à 9 et 12 s, Holm sur cinq périodes : écarts (dB) ; Holm max. ; bornes min. et max. ; les seules '
           'périodes au-dessus, 7 s seule au-dessous',
-          'L\'avance de la pile hybride sur la pile à règles n\'y est significative qu\'à 9 et 12 s, de ' + text,
+          'L\'avance de la pile hybride sur la pile à règles n\'y est statistiquement significative qu\'à 9 et 12 s, de ' + text,
           range_checks([hy['p9'], hy['p12']], text, ordered=True)
           + [([p for p in PERIODS if hy[p].mean > 0 and hy[p].holm < 0.05] == ['p9', 'p12'], '=', True, 0),
              ([p for p in PERIODS if hy[p].mean < 0 and hy[p].holm < 0.05] == ['p7'], '=', True, 0)])
